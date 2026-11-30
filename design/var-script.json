@@ -1,0 +1,43 @@
+[
+    {
+        "params":  {
+                       "name":  "Theme",
+                       "modes":  [
+                                     "Light",
+                                     "Dark"
+                                 ]
+                   },
+        "command":  "variable.createCollection"
+    },
+    {
+        "params":  {
+                       "collection":  "Theme",
+                       "values":  {
+                                      "Light":  "#10B981",
+                                      "Dark":  "#34D399"
+                                  },
+                       "name":  "status/tenang",
+                       "type":  "color"
+                   },
+        "command":  "variable.create"
+    },
+    {
+        "params":  {
+                       "collection":  "Theme",
+                       "values":  {
+                                      "Light":  "#EF4444",
+                                      "Dark":  "#F87171"
+                                  },
+                       "name":  "status/ribut",
+                       "type":  "color"
+                   },
+        "command":  "variable.create"
+    },
+    {
+        "params":  {
+                       "path":  "C:\\Project GIT\\Hushhh\\design\\theme-tokens.css",
+                       "format":  "tailwind"
+                   },
+        "command":  "variable.export"
+    }
+]

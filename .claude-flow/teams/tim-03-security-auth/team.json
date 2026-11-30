@@ -1,0 +1,293 @@
+{
+  "id": "tim-03-security-auth",
+  "name": "tim-03-security-auth",
+  "topology": "hierarchical",
+  "maxAgents": 10,
+  "status": "active",
+  "createdAt": "2026-11-29T11:01:32.673Z",
+  "host": "grok",
+  "members": {
+    "t3-01-auth-session": {
+      "name": "t3-01-auth-session",
+      "role": "security-architect",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.421Z",
+      "next": [
+        "t3-02-login-throttle"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-architect:t3-01-auth-session@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-02-login-throttle": {
+      "name": "t3-02-login-throttle",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.457Z",
+      "next": [
+        "t3-03-cmd-injection"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-02-login-throttle@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-03-cmd-injection": {
+      "name": "t3-03-cmd-injection",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.492Z",
+      "next": [
+        "t3-04-path-traversal"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-03-cmd-injection@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-04-path-traversal": {
+      "name": "t3-04-path-traversal",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.529Z",
+      "next": [
+        "t3-05-zip-bomb"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-04-path-traversal@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-05-zip-bomb": {
+      "name": "t3-05-zip-bomb",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.566Z",
+      "next": [
+        "t3-06-sql-injection"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-05-zip-bomb@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-06-sql-injection": {
+      "name": "t3-06-sql-injection",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.602Z",
+      "next": [
+        "t3-07-vnc-proxy-sec"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-06-sql-injection@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-07-vnc-proxy-sec": {
+      "name": "t3-07-vnc-proxy-sec",
+      "role": "security-architect",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.641Z",
+      "next": [
+        "t3-08-cors-csrf-headers"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-architect:t3-07-vnc-proxy-sec@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-08-cors-csrf-headers": {
+      "name": "t3-08-cors-csrf-headers",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.681Z",
+      "next": [
+        "t3-09-user-rbac"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-08-cors-csrf-headers@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-09-user-rbac": {
+      "name": "t3-09-user-rbac",
+      "role": "reviewer",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.720Z",
+      "next": [
+        "t3-10-secrets-crypto"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "reviewer:t3-09-user-rbac@tim-03-security-auth",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "reviewer",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t3-10-secrets-crypto": {
+      "name": "t3-10-secrets-crypto",
+      "role": "security-auditor",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:22.761Z",
+      "next": [],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "security-auditor:t3-10-secrets-crypto@tim-03-security-auth",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    }
+  },
+  "plan": {
+    "steps": [],
+    "index": 0
+  }
+}

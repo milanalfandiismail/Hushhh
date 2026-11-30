@@ -1,0 +1,108 @@
+{# ==============================================================================
+   Hushhh Anti-Slop Component Macros
+   Mapped 1:1 from FigCraft Component Library
+   Swiss/Editorial Functional Clarity | Dial: Energy 1, Rhythm 2, Motion 1
+   NO string interpolation for classes (Strict Safe Map Lookup)
+   ============================================================================== #}
+
+{% macro status_badge(status, size='md') %}
+  {# Safe Class Lookup Map (Anti-Slop: Prevents Tailwind purging & runtime interpolation bugs) #}
+  {% set status_classes = {
+    'TENANG': 'bg-green-100 text-green-800 border-green-300 dark:bg-green-950 dark:text-green-300 dark:border-green-800',
+    'NORMAL': 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800',
+    'WASPADA': 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800',
+    'RIBUT': 'bg-red-100 text-red-800 border-red-300 dark:bg-red-950 dark:text-red-300 dark:border-red-800',
+    'OFFLINE': 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+  } %}
+  
+  {% set size_classes = {
+    'sm': 'px-2 py-0.5 text-xs',
+    'md': 'px-2.5 py-1 text-xs font-semibold',
+    'lg': 'px-3 py-1.5 text-sm font-semibold'
+  } %}
+
+  <span class="inline-flex items-center font-mono border rounded {{ size_classes.get(size, size_classes['md']) }} {{ status_classes.get(status, status_classes['OFFLINE']) }}">
+    {{ status }}
+  </span>
+{% endmacro %}
+
+{% macro room_card(room, reading=none) %}
+  {# Card Ruangan: Data-driven acoustic telemetry. No emojis, no decorative gradient borders. #}
+  {% set status = reading.status if reading else 'OFFLINE' %}
+  {% set leq = reading.db_avg if reading else '--.-' %}
+  {% set peak = reading.db_peak if reading else '--.-' %}
+
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-5 transition-colors hover:border-slate-300 dark:hover:border-slate-700">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ room.name }}</h3>
+        <p class="text-xs text-slate-500 font-mono">{{ room.code }} &bull; {{ room.device_id or 'Belum Terpasang' }}</p>
+      </div>
+      <div>
+        {{ status_badge(status, size='sm') }}
+      </div>
+    </div>
+
+    <div class="mt-4 flex items-baseline justify-between">
+      <div>
+        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider block">Leq (30s)</span>
+        <span class="text-3xl font-bold font-mono text-slate-900 dark:text-slate-50 tracking-tight">{{ leq }}</span>
+        <span class="text-sm font-medium text-slate-500 ml-1">dB</span>
+      </div>
+      <div class="text-right">
+        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider block">Peak dB</span>
+        <span class="text-lg font-semibold font-mono text-slate-700 dark:text-slate-300">{{ peak }}</span>
+        <span class="text-xs text-slate-400 ml-0.5">dB</span>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+      <span>Ambang: <strong class="font-mono text-slate-700 dark:text-slate-300">{{ room.threshold_db }} dB</strong></span>
+      <a href="/rooms/{{ room.id }}" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Detail Ruangan &rarr;</a>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro connection_indicator(mode, status, lan_ip=none, tunnel_url=none) %}
+  {# Indikator Mode & Konektivitas Tanpa Animasi Neon / Pulsing Palsu #}
+  {% set mode_classes = {
+    'OFFLINE': 'bg-slate-800 text-slate-100',
+    'ONLINE': 'bg-blue-800 text-blue-100',
+    'HYBRID': 'bg-indigo-900 text-indigo-100'
+  } %}
+
+  <div class="flex items-center gap-2 text-xs font-mono">
+    <span class="px-2 py-0.5 rounded font-semibold {{ mode_classes.get(mode, 'bg-slate-700 text-white') }}">
+      MODE: {{ mode }}
+    </span>
+    {% if lan_ip %}
+      <span class="text-slate-600 dark:text-slate-400">LAN: {{ lan_ip }}</span>
+    {% endif %}
+    {% if tunnel_url %}
+      <span class="text-slate-600 dark:text-slate-400">TUNNEL: {{ tunnel_url }}</span>
+    {% endif %}
+    <span class="text-slate-500">&bull; {{ status }}</span>
+  </div>
+{% endmacro %}
+
+{% macro alert_item(alert) %}
+  {# Row Alert Insiden: Utilitarian Table Row #}
+  <tr class="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+    <td class="py-3 px-4 font-mono text-xs text-slate-500">{{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S') if alert.timestamp else '--' }}</td>
+    <td class="py-3 px-4 font-medium text-slate-900 dark:text-slate-100">{{ alert.room_name }}</td>
+    <td class="py-3 px-4 font-mono font-bold text-sm text-red-700 dark:text-red-400">{{ alert.measured_db }} dB</td>
+    <td class="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">{{ alert.threshold_db }} dB</td>
+    <td class="py-3 px-4">{{ status_badge(alert.status, size='sm') }}</td>
+    <td class="py-3 px-4 text-right">
+      {% if alert.status != 'RESOLVED' %}
+        <form method="POST" action="/alerts/{{ alert.id }}/acknowledge" class="inline">
+          <button type="submit" class="px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-700 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors">
+            Acknowledge
+          </button>
+        </form>
+      {% else %}
+        <span class="text-xs text-slate-400 font-mono">Diselesaikan</span>
+      {% endif %}
+    </td>
+  </tr>
+{% endmacro %}

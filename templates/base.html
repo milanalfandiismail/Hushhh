@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>{% block title %}Dashboard Pemantauan{% endblock %} — Hushhh Acoustic Telemetry</title>
+  
+  {# Self-hosted local Tailwind build CSS — Zero CDN reliance #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-tokens.css') }}">
+  
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="h-full flex overflow-hidden font-sans">
+  {# Persistent Left Navigation Sidebar #}
+  {% include 'partials/sidebar.html' %}
+
+  {# Primary Application Shell #}
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    {# Roomy Top App Bar #}
+    {% include 'partials/navbar.html' %}
+
+    {# Main Scrollable Viewport #}
+    <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 dark:bg-slate-950" id="main-content">
+      {# System Alert / Mode Banner if necessary #}
+      {% if session_warning %}
+        <div class="mb-6 p-4 rounded border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium" role="alert">
+          {{ session_warning }}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {# Self-hosted local scripts — Zero CDN #}
+  <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/telemetry.js') }}"></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

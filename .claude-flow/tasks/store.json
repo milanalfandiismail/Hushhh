@@ -1,0 +1,117 @@
+{
+  "tasks": {
+    "task-1796049435881-qkhs6f": {
+      "taskId": "task-1796049435881-qkhs6f",
+      "type": "documentation",
+      "description": "Squad 01 & 02: Analisis Lingkup, Persona, FR/NFR, dan Traceability Matrix",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-1"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:15.881Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.575Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049437255-nq9d2m": {
+      "taskId": "task-1796049437255-nq9d2m",
+      "type": "research",
+      "description": "Squad 03 & 05: Spesifikasi Hardware INMP441, Formula Leq RMS, dan Kalibrasi SLM",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-2"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:17.255Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049438364-7ywmty": {
+      "taskId": "task-1796049438364-7ywmty",
+      "type": "custom",
+      "description": "Squad 04: Perancangan 23 Diagram Arsitektur Mermaid Lengkap",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-3"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:18.364Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049439467-vqmv02": {
+      "taskId": "task-1796049439467-vqmv02",
+      "type": "implementation",
+      "description": "Squad 06 & 07: Desain Kontrak REST API dan Deployment Tri-Mode Cloudflare Tunnel",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-4"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:19.467Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049440601-ttw4fr": {
+      "taskId": "task-1796049440601-ttw4fr",
+      "type": "security",
+      "description": "Squad 08: Pemodelan Ancaman STRIDE, Token Hash SHA-256, dan Dynamic Cookie HYBRID",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-5"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:20.601Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049441667-jb8vrd": {
+      "taskId": "task-1796049441667-jb8vrd",
+      "type": "optimization",
+      "description": "Squad 09: Rule-based Classifier Leq 30s, Hysteresis, dan Integrasi Bot Telegram",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-6"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:21.667Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-1796049442737-tmfigy": {
+      "taskId": "task-1796049442737-tmfigy",
+      "type": "review",
+      "description": "Squad 10: Pemetaan FigCraft Design Token ke Tailwind Lokal dan Eliminasi Dynamic Class",
+      "priority": "normal",
+      "status": "completed",
+      "progress": 100,
+      "assignedTo": [
+        "agent-squad-7"
+      ],
+      "tags": [],
+      "createdAt": "2026-11-30T14:37:22.737Z",
+      "startedAt": null,
+      "completedAt": "2026-11-30T14:39:32.576Z",
+      "swarmId": "swarm-1796049423538-hc39pv"
+    }
+  },
+  "version": "3.0.0"
+}

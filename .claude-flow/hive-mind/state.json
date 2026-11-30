@@ -1,0 +1,22 @@
+{
+  "initialized": true,
+  "topology": "hierarchical",
+  "workers": [],
+  "consensus": {
+    "pending": [],
+    "history": []
+  },
+  "sharedMemory": {},
+  "createdAt": "2026-11-29T11:03:19.234Z",
+  "updatedAt": "2026-11-29T11:03:19.235Z",
+  "consensusStrategy": "raft",
+  "maxAgents": 100,
+  "memoryBackend": "hybrid",
+  "persist": true,
+  "queen": {
+    "agentId": "tmbilling-audit-queen",
+    "electedAt": "2026-11-29T11:03:19.234Z",
+    "term": 1
+  },
+  "hiveToken": "2fa4004802fa1a22898a35198b9e73d3c09b0c75562fa35a0863b8ab602fe773"
+}

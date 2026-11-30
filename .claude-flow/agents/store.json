@@ -1,0 +1,1604 @@
+{
+  "agents": {
+    "ruflo-agent-001": {
+      "agentId": "ruflo-agent-001",
+      "agentNumber": 1,
+      "name": "squad-01-worker-01",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.524Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-002": {
+      "agentId": "ruflo-agent-002",
+      "agentNumber": 2,
+      "name": "squad-01-worker-02",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-003": {
+      "agentId": "ruflo-agent-003",
+      "agentNumber": 3,
+      "name": "squad-01-worker-03",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-004": {
+      "agentId": "ruflo-agent-004",
+      "agentNumber": 4,
+      "name": "squad-01-worker-04",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-005": {
+      "agentId": "ruflo-agent-005",
+      "agentNumber": 5,
+      "name": "squad-01-worker-05",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-006": {
+      "agentId": "ruflo-agent-006",
+      "agentNumber": 6,
+      "name": "squad-01-worker-06",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-007": {
+      "agentId": "ruflo-agent-007",
+      "agentNumber": 7,
+      "name": "squad-01-worker-07",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-008": {
+      "agentId": "ruflo-agent-008",
+      "agentNumber": 8,
+      "name": "squad-01-worker-08",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-009": {
+      "agentId": "ruflo-agent-009",
+      "agentNumber": 9,
+      "name": "squad-01-worker-09",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-010": {
+      "agentId": "ruflo-agent-010",
+      "agentNumber": 10,
+      "name": "squad-01-worker-10",
+      "squad": "Anti-Slop Foundations & Design Tokens",
+      "domain": "tokens-theme",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-011": {
+      "agentId": "ruflo-agent-011",
+      "agentNumber": 11,
+      "name": "squad-02-worker-01",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-012": {
+      "agentId": "ruflo-agent-012",
+      "agentNumber": 12,
+      "name": "squad-02-worker-02",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-013": {
+      "agentId": "ruflo-agent-013",
+      "agentNumber": 13,
+      "name": "squad-02-worker-03",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-014": {
+      "agentId": "ruflo-agent-014",
+      "agentNumber": 14,
+      "name": "squad-02-worker-04",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-015": {
+      "agentId": "ruflo-agent-015",
+      "agentNumber": 15,
+      "name": "squad-02-worker-05",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-016": {
+      "agentId": "ruflo-agent-016",
+      "agentNumber": 16,
+      "name": "squad-02-worker-06",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-017": {
+      "agentId": "ruflo-agent-017",
+      "agentNumber": 17,
+      "name": "squad-02-worker-07",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-018": {
+      "agentId": "ruflo-agent-018",
+      "agentNumber": 18,
+      "name": "squad-02-worker-08",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-019": {
+      "agentId": "ruflo-agent-019",
+      "agentNumber": 19,
+      "name": "squad-02-worker-09",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-020": {
+      "agentId": "ruflo-agent-020",
+      "agentNumber": 20,
+      "name": "squad-02-worker-10",
+      "squad": "Screen 01: Login & Session Authentication",
+      "domain": "screen-01-auth",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-021": {
+      "agentId": "ruflo-agent-021",
+      "agentNumber": 21,
+      "name": "squad-03-worker-01",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-022": {
+      "agentId": "ruflo-agent-022",
+      "agentNumber": 22,
+      "name": "squad-03-worker-02",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-023": {
+      "agentId": "ruflo-agent-023",
+      "agentNumber": 23,
+      "name": "squad-03-worker-03",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-024": {
+      "agentId": "ruflo-agent-024",
+      "agentNumber": 24,
+      "name": "squad-03-worker-04",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-025": {
+      "agentId": "ruflo-agent-025",
+      "agentNumber": 25,
+      "name": "squad-03-worker-05",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-026": {
+      "agentId": "ruflo-agent-026",
+      "agentNumber": 26,
+      "name": "squad-03-worker-06",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-027": {
+      "agentId": "ruflo-agent-027",
+      "agentNumber": 27,
+      "name": "squad-03-worker-07",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-028": {
+      "agentId": "ruflo-agent-028",
+      "agentNumber": 28,
+      "name": "squad-03-worker-08",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-029": {
+      "agentId": "ruflo-agent-029",
+      "agentNumber": 29,
+      "name": "squad-03-worker-09",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-030": {
+      "agentId": "ruflo-agent-030",
+      "agentNumber": 30,
+      "name": "squad-03-worker-10",
+      "squad": "Screen 02: Dashboard Utama & Telemetry Cards",
+      "domain": "screen-02-dashboard",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-031": {
+      "agentId": "ruflo-agent-031",
+      "agentNumber": 31,
+      "name": "squad-04-worker-01",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-032": {
+      "agentId": "ruflo-agent-032",
+      "agentNumber": 32,
+      "name": "squad-04-worker-02",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-033": {
+      "agentId": "ruflo-agent-033",
+      "agentNumber": 33,
+      "name": "squad-04-worker-03",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-034": {
+      "agentId": "ruflo-agent-034",
+      "agentNumber": 34,
+      "name": "squad-04-worker-04",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-035": {
+      "agentId": "ruflo-agent-035",
+      "agentNumber": 35,
+      "name": "squad-04-worker-05",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-036": {
+      "agentId": "ruflo-agent-036",
+      "agentNumber": 36,
+      "name": "squad-04-worker-06",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-037": {
+      "agentId": "ruflo-agent-037",
+      "agentNumber": 37,
+      "name": "squad-04-worker-07",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-038": {
+      "agentId": "ruflo-agent-038",
+      "agentNumber": 38,
+      "name": "squad-04-worker-08",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-039": {
+      "agentId": "ruflo-agent-039",
+      "agentNumber": 39,
+      "name": "squad-04-worker-09",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-040": {
+      "agentId": "ruflo-agent-040",
+      "agentNumber": 40,
+      "name": "squad-04-worker-10",
+      "squad": "Screen 03: Detail Ruangan & Telemetry Timeseries",
+      "domain": "screen-03-detail",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-041": {
+      "agentId": "ruflo-agent-041",
+      "agentNumber": 41,
+      "name": "squad-05-worker-01",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-042": {
+      "agentId": "ruflo-agent-042",
+      "agentNumber": 42,
+      "name": "squad-05-worker-02",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-043": {
+      "agentId": "ruflo-agent-043",
+      "agentNumber": 43,
+      "name": "squad-05-worker-03",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-044": {
+      "agentId": "ruflo-agent-044",
+      "agentNumber": 44,
+      "name": "squad-05-worker-04",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-045": {
+      "agentId": "ruflo-agent-045",
+      "agentNumber": 45,
+      "name": "squad-05-worker-05",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-046": {
+      "agentId": "ruflo-agent-046",
+      "agentNumber": 46,
+      "name": "squad-05-worker-06",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-047": {
+      "agentId": "ruflo-agent-047",
+      "agentNumber": 47,
+      "name": "squad-05-worker-07",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-048": {
+      "agentId": "ruflo-agent-048",
+      "agentNumber": 48,
+      "name": "squad-05-worker-08",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-049": {
+      "agentId": "ruflo-agent-049",
+      "agentNumber": 49,
+      "name": "squad-05-worker-09",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-050": {
+      "agentId": "ruflo-agent-050",
+      "agentNumber": 50,
+      "name": "squad-05-worker-10",
+      "squad": "Screen 04: Alert Log & Incident Resolution",
+      "domain": "screen-04-alerts",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-051": {
+      "agentId": "ruflo-agent-051",
+      "agentNumber": 51,
+      "name": "squad-06-worker-01",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-052": {
+      "agentId": "ruflo-agent-052",
+      "agentNumber": 52,
+      "name": "squad-06-worker-02",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-053": {
+      "agentId": "ruflo-agent-053",
+      "agentNumber": 53,
+      "name": "squad-06-worker-03",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-054": {
+      "agentId": "ruflo-agent-054",
+      "agentNumber": 54,
+      "name": "squad-06-worker-04",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-055": {
+      "agentId": "ruflo-agent-055",
+      "agentNumber": 55,
+      "name": "squad-06-worker-05",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-056": {
+      "agentId": "ruflo-agent-056",
+      "agentNumber": 56,
+      "name": "squad-06-worker-06",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-057": {
+      "agentId": "ruflo-agent-057",
+      "agentNumber": 57,
+      "name": "squad-06-worker-07",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-058": {
+      "agentId": "ruflo-agent-058",
+      "agentNumber": 58,
+      "name": "squad-06-worker-08",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-059": {
+      "agentId": "ruflo-agent-059",
+      "agentNumber": 59,
+      "name": "squad-06-worker-09",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-060": {
+      "agentId": "ruflo-agent-060",
+      "agentNumber": 60,
+      "name": "squad-06-worker-10",
+      "squad": "Screen 05: Manajemen Perangkat & Provisioning ESP32",
+      "domain": "screen-05-devices",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-061": {
+      "agentId": "ruflo-agent-061",
+      "agentNumber": 61,
+      "name": "squad-07-worker-01",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-062": {
+      "agentId": "ruflo-agent-062",
+      "agentNumber": 62,
+      "name": "squad-07-worker-02",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-063": {
+      "agentId": "ruflo-agent-063",
+      "agentNumber": 63,
+      "name": "squad-07-worker-03",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-064": {
+      "agentId": "ruflo-agent-064",
+      "agentNumber": 64,
+      "name": "squad-07-worker-04",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-065": {
+      "agentId": "ruflo-agent-065",
+      "agentNumber": 65,
+      "name": "squad-07-worker-05",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-066": {
+      "agentId": "ruflo-agent-066",
+      "agentNumber": 66,
+      "name": "squad-07-worker-06",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-067": {
+      "agentId": "ruflo-agent-067",
+      "agentNumber": 67,
+      "name": "squad-07-worker-07",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-068": {
+      "agentId": "ruflo-agent-068",
+      "agentNumber": 68,
+      "name": "squad-07-worker-08",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-069": {
+      "agentId": "ruflo-agent-069",
+      "agentNumber": 69,
+      "name": "squad-07-worker-09",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-070": {
+      "agentId": "ruflo-agent-070",
+      "agentNumber": 70,
+      "name": "squad-07-worker-10",
+      "squad": "Screen 06: Pengaturan Ambang Batas & Notifikasi",
+      "domain": "screen-06-thresholds",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-071": {
+      "agentId": "ruflo-agent-071",
+      "agentNumber": 71,
+      "name": "squad-08-worker-01",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-072": {
+      "agentId": "ruflo-agent-072",
+      "agentNumber": 72,
+      "name": "squad-08-worker-02",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-073": {
+      "agentId": "ruflo-agent-073",
+      "agentNumber": 73,
+      "name": "squad-08-worker-03",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-074": {
+      "agentId": "ruflo-agent-074",
+      "agentNumber": 74,
+      "name": "squad-08-worker-04",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-075": {
+      "agentId": "ruflo-agent-075",
+      "agentNumber": 75,
+      "name": "squad-08-worker-05",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-076": {
+      "agentId": "ruflo-agent-076",
+      "agentNumber": 76,
+      "name": "squad-08-worker-06",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-077": {
+      "agentId": "ruflo-agent-077",
+      "agentNumber": 77,
+      "name": "squad-08-worker-07",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-078": {
+      "agentId": "ruflo-agent-078",
+      "agentNumber": 78,
+      "name": "squad-08-worker-08",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-079": {
+      "agentId": "ruflo-agent-079",
+      "agentNumber": 79,
+      "name": "squad-08-worker-09",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.525Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-080": {
+      "agentId": "ruflo-agent-080",
+      "agentNumber": 80,
+      "name": "squad-08-worker-10",
+      "squad": "Screen 07: Status Sistem & Observability HYBRID",
+      "domain": "screen-07-system",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-081": {
+      "agentId": "ruflo-agent-081",
+      "agentNumber": 81,
+      "name": "squad-09-worker-01",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-082": {
+      "agentId": "ruflo-agent-082",
+      "agentNumber": 82,
+      "name": "squad-09-worker-02",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-083": {
+      "agentId": "ruflo-agent-083",
+      "agentNumber": 83,
+      "name": "squad-09-worker-03",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-084": {
+      "agentId": "ruflo-agent-084",
+      "agentNumber": 84,
+      "name": "squad-09-worker-04",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-085": {
+      "agentId": "ruflo-agent-085",
+      "agentNumber": 85,
+      "name": "squad-09-worker-05",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-086": {
+      "agentId": "ruflo-agent-086",
+      "agentNumber": 86,
+      "name": "squad-09-worker-06",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-087": {
+      "agentId": "ruflo-agent-087",
+      "agentNumber": 87,
+      "name": "squad-09-worker-07",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-088": {
+      "agentId": "ruflo-agent-088",
+      "agentNumber": 88,
+      "name": "squad-09-worker-08",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-089": {
+      "agentId": "ruflo-agent-089",
+      "agentNumber": 89,
+      "name": "squad-09-worker-09",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-090": {
+      "agentId": "ruflo-agent-090",
+      "agentNumber": 90,
+      "name": "squad-09-worker-10",
+      "squad": "Tailwind Local Build & Jinja2 Template Sync",
+      "domain": "tailwind-jinja-pipeline",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-091": {
+      "agentId": "ruflo-agent-091",
+      "agentNumber": 91,
+      "name": "squad-10-worker-01",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-092": {
+      "agentId": "ruflo-agent-092",
+      "agentNumber": 92,
+      "name": "squad-10-worker-02",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-093": {
+      "agentId": "ruflo-agent-093",
+      "agentNumber": 93,
+      "name": "squad-10-worker-03",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-094": {
+      "agentId": "ruflo-agent-094",
+      "agentNumber": 94,
+      "name": "squad-10-worker-04",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-095": {
+      "agentId": "ruflo-agent-095",
+      "agentNumber": 95,
+      "name": "squad-10-worker-05",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-096": {
+      "agentId": "ruflo-agent-096",
+      "agentNumber": 96,
+      "name": "squad-10-worker-06",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-097": {
+      "agentId": "ruflo-agent-097",
+      "agentNumber": 97,
+      "name": "squad-10-worker-07",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-098": {
+      "agentId": "ruflo-agent-098",
+      "agentNumber": 98,
+      "name": "squad-10-worker-08",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-099": {
+      "agentId": "ruflo-agent-099",
+      "agentNumber": 99,
+      "name": "squad-10-worker-09",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    },
+    "ruflo-agent-100": {
+      "agentId": "ruflo-agent-100",
+      "agentNumber": 100,
+      "name": "squad-10-worker-10",
+      "squad": "FigCraft Native Tree Compiler & Anti-Slop QA",
+      "domain": "figcraft-compiler-qa",
+      "status": "working",
+      "health": 1,
+      "startedAt": "2026-11-30T15:19:16.526Z",
+      "capabilities": [
+        "anti-slop-audit",
+        "figcraft-tree",
+        "tailwind-tokens",
+        "jinja2-macros"
+      ]
+    }
+  }
+}

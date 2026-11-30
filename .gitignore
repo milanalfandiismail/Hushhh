@@ -1,0 +1,38 @@
+# Ruflo local secrets and runtime data
+.env
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+# Generated Design Renders & Binaries (Keep repo lightweight)
+*.png
+docs/design/*.png
+docs/design/screens/*.png
+docs/design/*.svg
+
+# Python & Backend runtime artifacts (Tahap B)
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite
+*.sqlite3
+*.db
+instance/
+.venv/
+env/
+dist/
+build/
+
+# Backup and temporary files
+*.bak
+*.bak-*
+*.tmp
+*.swp
+
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "installedAt": "2026-11-30T14:25:07.015Z",
+  "files": {
+    "C:\\Project GIT\\Hushhh\\.claude\\settings.json": {
+      "plugins": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ],
+      "marketplace": true,
+      "env": true,
+      "claudeInstalled": []
+    }
+  }
+}

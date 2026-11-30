@@ -1,0 +1,57 @@
+{# ==============================================================================
+   Hushhh Anti-Slop Left Navigation Sidebar
+   Swiss/Editorial Functional Clarity | Dial: Energy 1, Rhythm 2, Motion 1
+   Fixed width 240px (w-60), zero decorative emojis, zero floating glow.
+   ============================================================================== #}
+
+<aside class="w-60 min-h-screen bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between shrink-0 select-none">
+  <div>
+    {# Brand Header #}
+    <div class="px-5 py-5 border-b border-slate-100 dark:border-slate-800/80">
+      <a href="/dashboard" class="block focus:outline-none focus:ring-2 focus:ring-blue-600 rounded">
+        <h1 class="text-base font-bold text-slate-900 dark:text-slate-100 tracking-tight">Hushhh Telemetry</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sistem Akustik Ruang</p>
+      </a>
+    </div>
+
+    {# Navigation Menu Group #}
+    <nav class="px-3 py-4 space-y-1" aria-label="Navigasi Utama">
+      <div class="px-2 pb-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+        Navigasi Utama
+      </div>
+
+      {% set nav_items = [
+        {'id': 'dashboard', 'label': 'Dashboard Utama', 'url': '/dashboard'},
+        {'id': 'rooms', 'label': 'Detail Ruangan', 'url': '/rooms/1'},
+        {'id': 'alerts', 'label': 'Daftar Alert & Log', 'url': '/alerts'},
+        {'id': 'devices', 'label': 'Manajemen Device', 'url': '/devices'},
+        {'id': 'settings', 'label': 'Ambang Batas & Rule', 'url': '/settings'},
+        {'id': 'status', 'label': 'Status Sistem & Tunnel', 'url': '/status'}
+      ] %}
+
+      {% for item in nav_items %}
+        {% set is_active = (active_page == item.id) %}
+        <a href="{{ item.url }}"
+           class="flex items-center px-3 py-2 text-xs rounded font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600 {{ 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 font-semibold' if is_active else 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100' }}">
+          <span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {# System Telemetry Footer inside Sidebar #}
+  <div class="p-3 m-3 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-[11px] font-mono space-y-1">
+    <div class="flex items-center justify-between">
+      <span class="text-slate-500">MODE</span>
+      <span class="font-bold text-blue-700 dark:text-blue-400">{{ deploy_mode|default('HYBRID') }}</span>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-slate-500">ORIGIN</span>
+      <span class="text-slate-700 dark:text-slate-300">127.0.0.1:5000</span>
+    </div>
+    <div class="flex items-center justify-between border-t border-slate-200 dark:border-slate-700/60 pt-1 text-[10px] text-slate-400">
+      <span>Hushhh v1.0.0-uas</span>
+      <span class="text-green-700 dark:text-green-400 font-semibold">Ready</span>
+    </div>
+  </div>
+</aside>

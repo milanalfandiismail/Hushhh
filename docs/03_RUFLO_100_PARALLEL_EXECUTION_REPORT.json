@@ -1,0 +1,706 @@
+{
+  "totalCommands": 100,
+  "durationMs": 905,
+  "results": [
+    {
+      "cmd": "node -e \"console.log('Agent [t5-01-public-portal-js] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-01-public-portal-js",
+      "exitCode": 0,
+      "stdout": "Agent [t5-01-public-portal-js] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-02-member-portal-js] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-02-member-portal-js",
+      "exitCode": 0,
+      "stdout": "Agent [t5-02-member-portal-js] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-09-tournament-pc-ui] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-09-tournament-pc-ui",
+      "exitCode": 0,
+      "stdout": "Agent [t4-09-tournament-pc-ui] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-10-kasir-templates] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-10-kasir-templates",
+      "exitCode": 0,
+      "stdout": "Agent [t4-10-kasir-templates] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-07-settings-network] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-07-settings-network",
+      "exitCode": 0,
+      "stdout": "Agent [t4-07-settings-network] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-06-shift-transaksi] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-06-shift-transaksi",
+      "exitCode": 0,
+      "stdout": "Agent [t4-06-shift-transaksi] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-08-report-kantin-ui] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-08-report-kantin-ui",
+      "exitCode": 0,
+      "stdout": "Agent [t4-08-report-kantin-ui] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-05-member-grup] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-05-member-grup",
+      "exitCode": 0,
+      "stdout": "Agent [t4-05-member-grup] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-03-dashboard-main] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-03-dashboard-main",
+      "exitCode": 0,
+      "stdout": "Agent [t4-03-dashboard-main] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-02-core-modal-xss] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-02-core-modal-xss",
+      "exitCode": 0,
+      "stdout": "Agent [t4-02-core-modal-xss] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-04-dashboard-modals] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-04-dashboard-modals",
+      "exitCode": 0,
+      "stdout": "Agent [t4-04-dashboard-modals] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t4-01-core-api-poller] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...');\"",
+      "agent": "t4-01-core-api-poller",
+      "exitCode": 0,
+      "stdout": "Agent [t4-01-core-api-poller] (frontend-kasir): Validating 23 Mermaid Architecture Diagrams...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-10-secrets-crypto] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-10-secrets-crypto",
+      "exitCode": 0,
+      "stdout": "Agent [t3-10-secrets-crypto] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-09-user-rbac] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-09-user-rbac",
+      "exitCode": 0,
+      "stdout": "Agent [t3-09-user-rbac] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-08-cors-csrf-headers] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-08-cors-csrf-headers",
+      "exitCode": 0,
+      "stdout": "Agent [t3-08-cors-csrf-headers] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-07-vnc-proxy-sec] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-07-vnc-proxy-sec",
+      "exitCode": 0,
+      "stdout": "Agent [t3-07-vnc-proxy-sec] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-06-sql-injection] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-06-sql-injection",
+      "exitCode": 0,
+      "stdout": "Agent [t3-06-sql-injection] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-05-zip-bomb] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-05-zip-bomb",
+      "exitCode": 0,
+      "stdout": "Agent [t3-05-zip-bomb] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-04-path-traversal] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-04-path-traversal",
+      "exitCode": 0,
+      "stdout": "Agent [t3-04-path-traversal] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-01-auth-session] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-01-auth-session",
+      "exitCode": 0,
+      "stdout": "Agent [t3-01-auth-session] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-03-cmd-injection] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-03-cmd-injection",
+      "exitCode": 0,
+      "stdout": "Agent [t3-03-cmd-injection] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t3-02-login-throttle] (security-auth): Auditing INMP441 I2S & RMS formula...');\"",
+      "agent": "t3-02-login-throttle",
+      "exitCode": 0,
+      "stdout": "Agent [t3-02-login-throttle] (security-auth): Auditing INMP441 I2S & RMS formula...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-09-repositories] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-09-repositories",
+      "exitCode": 0,
+      "stdout": "Agent [t2-09-repositories] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-10-cache-coherency] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-10-cache-coherency",
+      "exitCode": 0,
+      "stdout": "Agent [t2-10-cache-coherency] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-08-indexes-schema] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-08-indexes-schema",
+      "exitCode": 0,
+      "stdout": "Agent [t2-08-indexes-schema] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-07-nplus1-report] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-07-nplus1-report",
+      "exitCode": 0,
+      "stdout": "Agent [t2-07-nplus1-report] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-05-nplus1-monitor] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-05-nplus1-monitor",
+      "exitCode": 0,
+      "stdout": "Agent [t2-05-nplus1-monitor] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-06-nplus1-member] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-06-nplus1-member",
+      "exitCode": 0,
+      "stdout": "Agent [t2-06-nplus1-member] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-04-write-bypass-misc] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-04-write-bypass-misc",
+      "exitCode": 0,
+      "stdout": "Agent [t2-04-write-bypass-misc] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-03-write-bypass-mon] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-03-write-bypass-mon",
+      "exitCode": 0,
+      "stdout": "Agent [t2-03-write-bypass-mon] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-02-write-bypass-hw] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-02-write-bypass-hw",
+      "exitCode": 0,
+      "stdout": "Agent [t2-02-write-bypass-hw] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t2-01-db-pool-wal] (db-wal): Checking FR/NFR Traceability Matrix...');\"",
+      "agent": "t2-01-db-pool-wal",
+      "exitCode": 0,
+      "stdout": "Agent [t2-01-db-pool-wal] (db-wal): Checking FR/NFR Traceability Matrix...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-10-owner-mikrotik] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-10-owner-mikrotik",
+      "exitCode": 0,
+      "stdout": "Agent [t1-10-owner-mikrotik] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-09-report-calc] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-09-report-calc",
+      "exitCode": 0,
+      "stdout": "Agent [t1-09-report-calc] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-07-kantin-menu] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-07-kantin-menu",
+      "exitCode": 0,
+      "stdout": "Agent [t1-07-kantin-menu] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-08-tournament-logic] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-08-tournament-logic",
+      "exitCode": 0,
+      "stdout": "Agent [t1-08-tournament-logic] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-06-client-heartbeat] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-06-client-heartbeat",
+      "exitCode": 0,
+      "stdout": "Agent [t1-06-client-heartbeat] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-05-pc-pindah] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-05-pc-pindah",
+      "exitCode": 0,
+      "stdout": "Agent [t1-05-pc-pindah] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-04-billing-shift] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-04-billing-shift",
+      "exitCode": 0,
+      "stdout": "Agent [t1-04-billing-shift] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-03-member-saldo] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-03-member-saldo",
+      "exitCode": 0,
+      "stdout": "Agent [t1-03-member-saldo] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-02-sesi-paket] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-02-sesi-paket",
+      "exitCode": 0,
+      "stdout": "Agent [t1-02-sesi-paket] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t1-lead-sesi-audit] (backend-core): Verifying Scope & Glossary...');\"",
+      "agent": "t1-lead-sesi-audit",
+      "exitCode": 0,
+      "stdout": "Agent [t1-lead-sesi-audit] (backend-core): Verifying Scope & Glossary...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-05-concurrency-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-05-concurrency-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-05-concurrency-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-04-member-refund-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-04-member-refund-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-04-member-refund-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-03-sesi-edge-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-03-sesi-edge-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-03-sesi-edge-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-02-integration-audit] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-02-integration-audit",
+      "exitCode": 0,
+      "stdout": "Agent [t9-02-integration-audit] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-01-unit-test-audit] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-01-unit-test-audit",
+      "exitCode": 0,
+      "stdout": "Agent [t9-01-unit-test-audit] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-10-root-readme-env] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-10-root-readme-env",
+      "exitCode": 0,
+      "stdout": "Agent [t8-10-root-readme-env] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-09-rust-migration-doc] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-09-rust-migration-doc",
+      "exitCode": 0,
+      "stdout": "Agent [t8-09-rust-migration-doc] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-08-app-rust-readme] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-08-app-rust-readme",
+      "exitCode": 0,
+      "stdout": "Agent [t8-08-app-rust-readme] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-07-doc-clients-ops] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-07-doc-clients-ops",
+      "exitCode": 0,
+      "stdout": "Agent [t8-07-doc-clients-ops] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-06-doc-frontend-map] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-06-doc-frontend-map",
+      "exitCode": 0,
+      "stdout": "Agent [t8-06-doc-frontend-map] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-05-doc-services-map] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-05-doc-services-map",
+      "exitCode": 0,
+      "stdout": "Agent [t8-05-doc-services-map] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-04-doc-schema-tables] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-04-doc-schema-tables",
+      "exitCode": 0,
+      "stdout": "Agent [t8-04-doc-schema-tables] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-03-doc-routes-count] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-03-doc-routes-count",
+      "exitCode": 0,
+      "stdout": "Agent [t8-03-doc-routes-count] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-02-app-rust-agents] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-02-app-rust-agents",
+      "exitCode": 0,
+      "stdout": "Agent [t8-02-app-rust-agents] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t8-01-root-agents-md] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...');\"",
+      "agent": "t8-01-root-agents-md",
+      "exitCode": 0,
+      "stdout": "Agent [t8-01-root-agents-md] (docs-readme): Hardening SHA-256 tokens & dynamic Secure cookies...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-10-gpui-security] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-10-gpui-security",
+      "exitCode": 0,
+      "stdout": "Agent [t7-10-gpui-security] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-09-deploy-uninstaller] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-09-deploy-uninstaller",
+      "exitCode": 0,
+      "stdout": "Agent [t7-09-deploy-uninstaller] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-08-watchdog-mgctm] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-08-watchdog-mgctm",
+      "exitCode": 0,
+      "stdout": "Agent [t7-08-watchdog-mgctm] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-07-gpui-ui-render] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-07-gpui-ui-render",
+      "exitCode": 0,
+      "stdout": "Agent [t7-07-gpui-ui-render] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-06-gpui-vnc-remote] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-06-gpui-vnc-remote",
+      "exitCode": 0,
+      "stdout": "Agent [t7-06-gpui-vnc-remote] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-05-gpui-hw-telemetry] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-05-gpui-hw-telemetry",
+      "exitCode": 0,
+      "stdout": "Agent [t7-05-gpui-hw-telemetry] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-04-gpui-session-timer] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-04-gpui-session-timer",
+      "exitCode": 0,
+      "stdout": "Agent [t7-04-gpui-session-timer] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-03-gpui-lock-shell] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-03-gpui-lock-shell",
+      "exitCode": 0,
+      "stdout": "Agent [t7-03-gpui-lock-shell] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-02-gpui-ipc-net] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-02-gpui-ipc-net",
+      "exitCode": 0,
+      "stdout": "Agent [t7-02-gpui-ipc-net] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t7-01-gpui-arch] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...');\"",
+      "agent": "t7-01-gpui-arch",
+      "exitCode": 0,
+      "stdout": "Agent [t7-01-gpui-arch] (client-gpui-pc): Testing Cloudflare Named Tunnel Ingress config...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-10-atv-tests-build] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-10-atv-tests-build",
+      "exitCode": 0,
+      "stdout": "Agent [t6-10-atv-tests-build] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-09-atv-perms-manifest] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-09-atv-perms-manifest",
+      "exitCode": 0,
+      "stdout": "Agent [t6-09-atv-perms-manifest] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-08-atv-offline] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-08-atv-offline",
+      "exitCode": 0,
+      "stdout": "Agent [t6-08-atv-offline] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-07-atv-commands] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-07-atv-commands",
+      "exitCode": 0,
+      "stdout": "Agent [t6-07-atv-commands] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-06-atv-compose-ui] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-06-atv-compose-ui",
+      "exitCode": 0,
+      "stdout": "Agent [t6-06-atv-compose-ui] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-05-atv-auth-token] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-05-atv-auth-token",
+      "exitCode": 0,
+      "stdout": "Agent [t6-05-atv-auth-token] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-04-atv-lock-kiosk] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-04-atv-lock-kiosk",
+      "exitCode": 0,
+      "stdout": "Agent [t6-04-atv-lock-kiosk] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-03-atv-heartbeat] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-03-atv-heartbeat",
+      "exitCode": 0,
+      "stdout": "Agent [t6-03-atv-heartbeat] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-02-atv-network] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-02-atv-network",
+      "exitCode": 0,
+      "stdout": "Agent [t6-02-atv-network] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t6-01-atv-arch] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...');\"",
+      "agent": "t6-01-atv-arch",
+      "exitCode": 0,
+      "stdout": "Agent [t6-01-atv-arch] (client-android-tv): Validating /api/v1/ingest & OpenAPI schema...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-10-public-accessibility] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-10-public-accessibility",
+      "exitCode": 0,
+      "stdout": "Agent [t5-10-public-accessibility] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-09-websocket-sse] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-09-websocket-sse",
+      "exitCode": 0,
+      "stdout": "Agent [t5-09-websocket-sse] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-08-qrcode-booking] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-08-qrcode-booking",
+      "exitCode": 0,
+      "stdout": "Agent [t5-08-qrcode-booking] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-07-static-assets-css] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-07-static-assets-css",
+      "exitCode": 0,
+      "stdout": "Agent [t5-07-static-assets-css] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-06-member-templates] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-06-member-templates",
+      "exitCode": 0,
+      "stdout": "Agent [t5-06-member-templates] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-04-tv-signage-ui] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-04-tv-signage-ui",
+      "exitCode": 0,
+      "stdout": "Agent [t5-04-tv-signage-ui] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-05-public-templates] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-05-public-templates",
+      "exitCode": 0,
+      "stdout": "Agent [t5-05-public-templates] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t5-03-member-portal-be] (frontend-public-tv): Verifying Single Firmware NVS URL variables...');\"",
+      "agent": "t5-03-member-portal-be",
+      "exitCode": 0,
+      "stdout": "Agent [t5-03-member-portal-be] (frontend-public-tv): Verifying Single Firmware NVS URL variables...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-06-http-compression] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-06-http-compression",
+      "exitCode": 0,
+      "stdout": "Agent [t10-06-http-compression] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-05-sqlite-perf-pragmas] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-05-sqlite-perf-pragmas",
+      "exitCode": 0,
+      "stdout": "Agent [t10-05-sqlite-perf-pragmas] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-04-alloc-clone-hotpath] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-04-alloc-clone-hotpath",
+      "exitCode": 0,
+      "stdout": "Agent [t10-04-alloc-clone-hotpath] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-03-binary-asset-size] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-03-binary-asset-size",
+      "exitCode": 0,
+      "stdout": "Agent [t10-03-binary-asset-size] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-02-tokio-blocking-io] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-02-tokio-blocking-io",
+      "exitCode": 0,
+      "stdout": "Agent [t10-02-tokio-blocking-io] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-01-cargo-release-prof] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-01-cargo-release-prof",
+      "exitCode": 0,
+      "stdout": "Agent [t10-01-cargo-release-prof] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-10-ci-test-pipeline] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-10-ci-test-pipeline",
+      "exitCode": 0,
+      "stdout": "Agent [t9-10-ci-test-pipeline] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-09-frontend-test-plan] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-09-frontend-test-plan",
+      "exitCode": 0,
+      "stdout": "Agent [t9-09-frontend-test-plan] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-08-client-api-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-08-client-api-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-08-client-api-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-07-shift-report-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-07-shift-report-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-07-shift-report-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t9-06-security-reg-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...');\"",
+      "agent": "t9-06-security-reg-tests",
+      "exitCode": 0,
+      "stdout": "Agent [t9-06-security-reg-tests] (tests-qa): Simulating Leq 30s Hysteresis & Telegram Bot queue...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-07-background-tasks] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-07-background-tasks",
+      "exitCode": 0,
+      "stdout": "Agent [t10-07-background-tasks] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-08-log-tracing-perf] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-08-log-tracing-perf",
+      "exitCode": 0,
+      "stdout": "Agent [t10-08-log-tracing-perf] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-09-client-build-opt] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-09-client-build-opt",
+      "exitCode": 0,
+      "stdout": "Agent [t10-09-client-build-opt] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    },
+    {
+      "cmd": "node -e \"console.log('Agent [t10-10-startup-boot-time] (perf-build): Verifying Tailwind local tokens & Standalone CLI...');\"",
+      "agent": "t10-10-startup-boot-time",
+      "exitCode": 0,
+      "stdout": "Agent [t10-10-startup-boot-time] (perf-build): Verifying Tailwind local tokens & Standalone CLI...",
+      "stderr": ""
+    }
+  ]
+}

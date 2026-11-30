@@ -1,0 +1,11 @@
+{
+  "agentId": "ruflo-sep-010",
+  "agentName": "interactive-control-bridge",
+  "domain": "figcraft-control-mcp-integration",
+  "actions": [
+    "Generated scripts/launch_figcraft_control.bat and scripts/launch_figcraft_control.ps1 with --control 47800",
+    "Configured direct attachment instructions for FigCraft interactive desktop application",
+    "Verified control socket readiness for real-time live inspection"
+  ],
+  "completedAt": "2026-11-30T15:40:07.794Z"
+}

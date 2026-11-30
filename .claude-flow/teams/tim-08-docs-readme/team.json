@@ -1,0 +1,293 @@
+{
+  "id": "tim-08-docs-readme",
+  "name": "tim-08-docs-readme",
+  "topology": "hierarchical",
+  "maxAgents": 10,
+  "status": "active",
+  "createdAt": "2026-11-29T11:02:10.205Z",
+  "host": "grok",
+  "members": {
+    "t8-01-root-agents-md": {
+      "name": "t8-01-root-agents-md",
+      "role": "architect",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:24.870Z",
+      "next": [
+        "t8-02-app-rust-agents"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "architect:t8-01-root-agents-md@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "plan",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "system-architect",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-02-app-rust-agents": {
+      "name": "t8-02-app-rust-agents",
+      "role": "reviewer",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:24.930Z",
+      "next": [
+        "t8-03-doc-routes-count"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "reviewer:t8-02-app-rust-agents@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "reviewer",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-03-doc-routes-count": {
+      "name": "t8-03-doc-routes-count",
+      "role": "analyst",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:24.992Z",
+      "next": [
+        "t8-04-doc-schema-tables"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "analyst:t8-03-doc-routes-count@tim-08-docs-readme",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-04-doc-schema-tables": {
+      "name": "t8-04-doc-schema-tables",
+      "role": "analyst",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.053Z",
+      "next": [
+        "t8-05-doc-services-map"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "analyst:t8-04-doc-schema-tables@tim-08-docs-readme",
+            "background": true,
+            "isolation": "worktree"
+          },
+          "advisory": {
+            "capability_mode": "all",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "coder",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-05-doc-services-map": {
+      "name": "t8-05-doc-services-map",
+      "role": "researcher",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.115Z",
+      "next": [
+        "t8-06-doc-frontend-map"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "researcher:t8-05-doc-services-map@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "explore",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "researcher",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-06-doc-frontend-map": {
+      "name": "t8-06-doc-frontend-map",
+      "role": "researcher",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.178Z",
+      "next": [
+        "t8-07-doc-clients-ops"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "researcher:t8-06-doc-frontend-map@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "explore",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "researcher",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-07-doc-clients-ops": {
+      "name": "t8-07-doc-clients-ops",
+      "role": "researcher",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.244Z",
+      "next": [
+        "t8-08-app-rust-readme"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "researcher:t8-07-doc-clients-ops@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "explore",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "researcher",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-08-app-rust-readme": {
+      "name": "t8-08-app-rust-readme",
+      "role": "reviewer",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.313Z",
+      "next": [
+        "t8-09-rust-migration-doc"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "reviewer:t8-08-app-rust-readme@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "reviewer",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-09-rust-migration-doc": {
+      "name": "t8-09-rust-migration-doc",
+      "role": "researcher",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.378Z",
+      "next": [
+        "t8-10-root-readme-env"
+      ],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "researcher:t8-09-rust-migration-doc@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "explore",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "researcher",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    },
+    "t8-10-root-readme-env": {
+      "name": "t8-10-root-readme-env",
+      "role": "reviewer",
+      "status": "registered",
+      "registeredAt": "2026-11-29T11:04:25.442Z",
+      "next": [],
+      "spawn": {
+        "grok": {
+          "contract": "grok-build-1.0.41",
+          "spawn": {
+            "description": "reviewer:t8-10-root-readme-env@tim-08-docs-readme",
+            "background": true,
+            "isolation": "none"
+          },
+          "advisory": {
+            "capability_mode": "read-only",
+            "subagent_type": "general-purpose",
+            "note": "Grok Build 1.0.41 does not take capability_mode or subagent_type on spawn_subagent. The child is general-purpose; the prompt carries the constraint. isolation is the enforced knob. .grok/agents/*.md are session profiles (grok --agent-profile), not spawn types."
+          }
+        },
+        "claude": {
+          "taskType": "reviewer",
+          "note": "optional back-compat path via Task tool"
+        }
+      }
+    }
+  },
+  "plan": {
+    "steps": [],
+    "index": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "sessions": {
+    "term-swarm-pool": {
+      "id": "term-swarm-pool",
+      "name": "100-Agent Swarm Command Terminal Pool",
+      "status": "active",
+      "createdAt": "2026-11-30T14:14:32.241Z",
+      "lastActivity": "2026-11-30T14:14:32.242Z",
+      "workingDir": "C:\\Project GIT\\TMBilling",
+      "history": [],
+      "env": {}
+    }
+  },
+  "version": "3.0.0"
+}

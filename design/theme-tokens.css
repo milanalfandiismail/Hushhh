@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Theme · Light */
+@theme static {
+  --color-tenang: #10B981;
+  --color-ribut: #EF4444;
+}
+/* Theme · Dark */
+[data-theme="Dark"] {
+  --color-tenang: #34D399;
+  --color-ribut: #F87171;
+}
