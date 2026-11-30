@@ -1,0 +1,15 @@
+{
+  "agentId": "ruflo-v6-020",
+  "squad": "Squad 2: Dashboard Stream Table Hierarchy",
+  "role": "Two-Line Data Cell (Room & Sensor) + 120px Col Gutter",
+  "status": "COMPLETED",
+  "antiSlopRules": [
+    "NO_EMOJIS",
+    "WCAG_AA_HIGH_CONTRAST",
+    "MODAL_FOCUSED_DIALOG",
+    "SPACIOUS_976PX_GRID",
+    "SOLID_BORDERS"
+  ],
+  "executionDurationMs": 8,
+  "timestamp": "2026-11-30T17:38:09.908Z"
+}

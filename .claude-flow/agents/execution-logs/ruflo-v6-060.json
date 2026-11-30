@@ -1,0 +1,15 @@
+{
+  "agentId": "ruflo-v6-060",
+  "squad": "Squad 6: Threshold Policy Rules Matrix",
+  "role": "Two-Line Data Cell (Room Zone & Leq Limit) + 80px Gutter",
+  "status": "COMPLETED",
+  "antiSlopRules": [
+    "NO_EMOJIS",
+    "WCAG_AA_HIGH_CONTRAST",
+    "MODAL_FOCUSED_DIALOG",
+    "SPACIOUS_976PX_GRID",
+    "SOLID_BORDERS"
+  ],
+  "executionDurationMs": 18,
+  "timestamp": "2026-11-30T17:38:09.918Z"
+}

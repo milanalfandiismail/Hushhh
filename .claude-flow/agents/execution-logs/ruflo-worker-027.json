@@ -1,0 +1,17 @@
+{
+  "agentId": "ruflo-worker-027",
+  "tier": "SPECIALIST_WORKER",
+  "squad": "Squad 3: Detail Ruangan Waveform",
+  "leaderId": "ruflo-lead-03",
+  "role": "Chart Strip & Historical Log Matrix Specialist",
+  "status": "EXECUTION_COMPLETED",
+  "antiSlopRules": [
+    "NO_EMOJIS",
+    "WCAG_AA_CONTRAST",
+    "TRANSPARENT_MODAL_BACKDROP",
+    "TWO_LINE_TABLE_CELLS",
+    "95PX_GUTTER_CLEARANCE"
+  ],
+  "durationMs": 10,
+  "timestamp": "2026-11-30T17:47:27.838Z"
+}

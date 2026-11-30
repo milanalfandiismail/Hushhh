@@ -1,0 +1,16 @@
+{
+  "agentId": "ruflo-lead-06",
+  "tier": "LEADER_ORCHESTRATOR",
+  "squad": "Squad 6: Threshold Policy Rules",
+  "role": "Threshold Rules Matrix & Hysteresis Leader",
+  "assignedWorkers": 9,
+  "status": "ORCHESTRATING_COMPLETED",
+  "responsibilities": [
+    "SYNTAX_INTEGRITY",
+    "LAYOUT_COORDINATION",
+    "PARALLEL_DISPATCH",
+    "ANTI_SLOP_VERIFICATION"
+  ],
+  "durationMs": 14,
+  "timestamp": "2026-11-30T17:47:27.842Z"
+}

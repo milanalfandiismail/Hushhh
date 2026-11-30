@@ -34,6 +34,9 @@
     </main>
   </div>
 
+  {# Modals Container #}
+  {% include 'partials/modals.html' %}
+
   {# Self-hosted local scripts — Zero CDN #}
   <script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
   <script src="{{ url_for('static', filename='js/telemetry.js') }}"></script>
