@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% import "macros/components.html" as ui %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-white">Daftar Alert & Riwayat Insiden</h1>
+      <p class="text-sm text-slate-500">Log penanganan insiden kebisingan di seluruh area perpustakaan</p>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+    <div class="divide-y divide-slate-100 dark:divide-slate-800">
+      {% for alert in alerts %}
+        {{ ui.alert_item(
+          alert.room.name ~ ' (Lt. ' ~ alert.room.floor ~ ')',
+          alert.trigger_db ~ ' dBA',
+          alert.started_at.strftime('%Y-%m-%d %H:%M:%S UTC'),
+          alert.level,
+          alert.status
+        ) }}
+      {% else %}
+        <div class="p-8 text-center text-sm text-slate-400">Belum ada riwayat insiden tercatat.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

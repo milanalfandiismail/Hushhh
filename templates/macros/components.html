@@ -40,7 +40,7 @@
     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
       <div>
         <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ room.name }}</h3>
-        <p class="text-xs text-slate-500 font-mono">{{ room.code }} &bull; {{ room.device_id or 'Belum Terpasang' }}</p>
+        <p class="text-xs text-slate-500 font-mono">Lantai {{ room.floor }} &bull; Zona #{{ room.id }}</p>
       </div>
       <div>
         {{ status_badge(status, size='sm') }}
@@ -61,7 +61,7 @@
     </div>
 
     <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-      <span>Ambang: <strong class="font-mono text-slate-700 dark:text-slate-300">{{ room.threshold_db }} dB</strong></span>
+      <span>Ambang Ribut: <strong class="font-mono text-slate-700 dark:text-slate-300">{{ room.threshold_noisy }} dB</strong></span>
       <a href="/rooms/{{ room.id }}" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Detail Ruangan &rarr;</a>
     </div>
   </div>

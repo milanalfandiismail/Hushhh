@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-xl font-bold text-slate-900 dark:text-white">Pengaturan Ambang Batas Akustik</h1>
+    <p class="text-sm text-slate-500">Konfigurasi nilai dBA per ruangan dan toleransi histeresis</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {% for room in rooms %}
+      <form method="POST" class="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="room_id" value="{{ room.id }}">
+        
+        <h3 class="font-bold text-slate-900 dark:text-white">{{ room.name }}</h3>
+        
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-500 mb-1">Ambang Normal (dB)</label>
+            <input type="number" step="0.1" name="threshold_normal" value="{{ room.threshold_normal }}" class="w-full p-2 border rounded font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">Ambang Waspada (dB)</label>
+            <input type="number" step="0.1" name="threshold_warning" value="{{ room.threshold_warning }}" class="w-full p-2 border rounded font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">Ambang Ribut (dB)</label>
+            <input type="number" step="0.1" name="threshold_noisy" value="{{ room.threshold_noisy }}" class="w-full p-2 border rounded font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">Peak Emergency (dB)</label>
+            <input type="number" step="0.1" name="threshold_peak" value="{{ room.threshold_peak }}" class="w-full p-2 border rounded font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-500 text-xs mb-1">Cooldown Minutes</label>
+          <input type="number" name="cooldown_minutes" value="{{ room.cooldown_minutes }}" class="w-full p-2 border rounded font-mono text-xs">
+        </div>
+
+        <button type="submit" class="w-full py-2 bg-slate-900 text-white rounded text-xs font-semibold hover:bg-slate-800">Simpan Ambang Batas</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

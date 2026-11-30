@@ -19,11 +19,21 @@ __pycache__/
 *.sqlite
 *.sqlite3
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
 instance/
 .venv/
 env/
+venv/
+ENV/
 dist/
 build/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
 
 # Backup and temporary files
 *.bak

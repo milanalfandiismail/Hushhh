@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "macros/components.html" as ui %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-white">Manajemen Perangkat IoT ESP32</h1>
+      <p class="text-sm text-slate-500">Pengawasan node sensor akustik INMP441 terpasang</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {% for dev in devices %}
+      <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 dark:text-white font-mono">{{ dev.device_code }}</h3>
+            <p class="text-xs text-slate-500">{{ dev.name }}</p>
+          </div>
+          {{ ui.status_badge(dev.status) }}
+        </div>
+        <div class="text-xs font-mono space-y-1 text-slate-600 dark:text-slate-400">
+          <div>Ruangan: {{ dev.room.name if dev.room else 'Belum ditentukan' }}</div>
+          <div>Sensor: {{ dev.sensor_type }}</div>
+          <div>Firmware: v{{ dev.firmware_version }}</div>
+          <div>Terakhir Terlihat: {{ dev.last_seen.strftime('%H:%M:%S UTC') if dev.last_seen else 'N/A' }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
