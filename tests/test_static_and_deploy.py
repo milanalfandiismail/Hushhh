@@ -30,4 +30,4 @@ def test_deploy_configs_exist():
     assert os.path.isfile('.env.example')
     assert os.path.isfile('deploy/cloudflared.yml.example')
     assert os.path.isfile('scripts/start_hushhh.ps1')
-    assert os.path.isfile('docs/05_TAHAP_C_QA_DEVOPS_DEMO.md')
+    assert os.path.isfile('docs/06_FLOWCHART_BLOCK_DIAGRAM.md')

@@ -42,8 +42,6 @@ Akses dashboard di `http://127.0.0.1:5000/login` (default seed: `admin` / `admin
 .\.venv\Scripts\python -m pytest tests/
 ```
 
-## Dokumentasi Lanjutan
-- [Tahap A Bagian 1-4](docs/01_TAHAP_A_BAGIAN_1_4.md)
-- [Tahap A Bagian 5-14](docs/02_TAHAP_A_BAGIAN_5_14.md)
-- [Tahap C: QA, DevOps Tri-Mode, Risiko & Demo UAS](docs/05_TAHAP_C_QA_DEVOPS_DEMO.md)
+## Dokumentasi Diagram (PPT)
 - [Block Diagram & Flowchart Sistem](docs/06_FLOWCHART_BLOCK_DIAGRAM.md)
+- [Firmware ESP32 Dinamis (INMP441 / Analog + Web Portal)](firmware/esp32_hushhh/README.md)
