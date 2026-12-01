@@ -1,0 +1,12 @@
+{
+  "name": "hushhh-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:css": "tailwindcss -c frontend/tailwind.config.js -i frontend/css/input.css -o frontend/css/main.css --minify",
+    "watch:css": "tailwindcss -c frontend/tailwind.config.js -i frontend/css/input.css -o frontend/css/main.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

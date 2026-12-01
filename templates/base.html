@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased">
+<html lang="id" class="h-full bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 antialiased">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,13 +22,27 @@
     {% include 'partials/navbar.html' %}
 
     {# Main Scrollable Viewport #}
-    <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 dark:bg-slate-950" id="main-content">
+    <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 dark:bg-zinc-950" id="main-content">
       {# System Alert / Mode Banner if necessary #}
       {% if session_warning %}
         <div class="mb-6 p-4 rounded border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium" role="alert">
           {{ session_warning }}
         </div>
       {% endif %}
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-4 space-y-2">
+            {% for category, msg in messages %}
+              {% if category != 'auth_error' %}
+                <div class="p-3 rounded border text-xs font-mono {{ 'bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' if category == 'error' else 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' }}" role="alert">
+                  {{ msg }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
 
       {% block content %}{% endblock %}
     </main>

@@ -5,29 +5,71 @@
 <div class="space-y-6">
   <div class="flex items-center justify-between">
     <div>
-      <h1 class="text-xl font-bold text-slate-900 dark:text-white">Manajemen Perangkat IoT ESP32</h1>
-      <p class="text-sm text-slate-500">Pengawasan node sensor akustik INMP441 terpasang</p>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-zinc-100">Manajemen Perangkat IoT ESP32</h1>
+      <p class="text-sm text-slate-500 dark:text-zinc-400">Pengawasan node sensor akustik terpasang</p>
     </div>
+    <button type="button" data-modal-open="modal-register-device" class="px-3.5 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">+ Registrasi Perangkat</button>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {% for dev in devices %}
-      <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-bold text-slate-900 dark:text-white font-mono">{{ dev.device_code }}</h3>
-            <p class="text-xs text-slate-500">{{ dev.name }}</p>
+  {% if devices %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for dev in devices %}
+        <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-zinc-100 font-mono">{{ dev.device_code }}</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">{{ dev.name }}</p>
+            </div>
+            {{ ui.status_badge(dev.status) }}
           </div>
-          {{ ui.status_badge(dev.status) }}
+          <div class="text-xs font-mono space-y-1 text-slate-600 dark:text-zinc-400">
+            <div>Ruangan: {{ dev.room.name if dev.room else 'Belum ditentukan' }}</div>
+            <div>Sensor: {{ dev.sensor_type }}</div>
+            <div>Firmware: v{{ dev.firmware_version }}</div>
+            <div>Latensi: {{ dev.last_latency_ms ~ " ms" if dev.last_latency_ms is not none else "N/A" }}</div>
+            <div>Terakhir Terlihat: {{ dev.last_seen.strftime('%H:%M:%S UTC') if dev.last_seen else 'N/A' }}</div>
+            <div class="pt-1 flex items-center gap-2 flex-wrap">
+              <span>Token:</span>
+              {% if dev.active_token %}
+                <code data-token-value="{{ dev.active_token }}" data-token-masked="true" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 select-all">••••••••••••••••</code>
+                <button type="button" data-toggle-token title="Tampilkan/Sembunyikan Token" class="px-1.5 py-0.5 text-[11px] border border-slate-200 dark:border-zinc-700 rounded hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300" aria-label="Toggle token">👁</button>
+                <button type="button" data-copy-token="{{ dev.active_token }}" class="px-1.5 py-0.5 text-[11px] border border-slate-200 dark:border-zinc-700 rounded hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300">Salin</button>
+              {% else %}
+                <span class="text-slate-400 dark:text-zinc-500">Belum ada / klik Rotate Token</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2">
+            <button type="button"
+                    data-edit-device="{{ dev.id }}"
+                    data-device-code="{{ dev.device_code }}"
+                    data-device-name="{{ dev.name }}"
+                    data-device-room="{{ dev.room_id or '' }}"
+                    data-device-sensor="{{ dev.sensor_type }}"
+                    class="px-2.5 py-1 text-xs font-medium border border-slate-200 dark:border-zinc-700 rounded text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800">
+              Edit
+            </button>
+            <form method="POST" action="/devices/{{ dev.id }}/rotate" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="px-2.5 py-1 text-xs font-medium border border-slate-200 dark:border-zinc-700 rounded text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-zinc-800">
+                Rotate Token
+              </button>
+            </form>
+            <form method="POST" action="/devices/{{ dev.id }}/delete" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="px-2.5 py-1 text-xs font-medium border border-red-200 dark:border-red-900 rounded text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
+                Hapus
+              </button>
+            </form>
+          </div>
         </div>
-        <div class="text-xs font-mono space-y-1 text-slate-600 dark:text-slate-400">
-          <div>Ruangan: {{ dev.room.name if dev.room else 'Belum ditentukan' }}</div>
-          <div>Sensor: {{ dev.sensor_type }}</div>
-          <div>Firmware: v{{ dev.firmware_version }}</div>
-          <div>Terakhir Terlihat: {{ dev.last_seen.strftime('%H:%M:%S UTC') if dev.last_seen else 'N/A' }}</div>
-        </div>
-      </div>
-    {% endfor %}
-  </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="p-8 text-center bg-white dark:bg-zinc-900 border border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
+      <p class="text-sm text-slate-600 dark:text-zinc-300 font-medium">Belum ada perangkat ESP32 terdaftar.</p>
+      <p class="text-xs text-slate-400 dark:text-zinc-500 mt-1">Klik "+ Registrasi Perangkat" untuk mendaftarkan node baru.</p>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

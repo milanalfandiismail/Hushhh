@@ -1,73 +1,44 @@
-{# ==============================================================================
-   Hushhh Anti-Slop Modal Dialogs
-   1:1 FigCraft Screens 08, 09, 10
-   Decouples dense forms into focused, high-contrast modal dialogs.
-   ============================================================================== #}
 {% import "macros/components.html" as ui %}
 
-{# -----------------------------------------------------------------------------
-   08: Modal Registrasi Node ESP32 Baru
-   ----------------------------------------------------------------------------- #}
+{# 01: Modal Registrasi Node ESP32 Baru (tanpa mac_address & ingress_path; sensor_type manual) #}
 {% call ui.modal_dialog('modal-register-device', 'Registrasi Node Sensor ESP32 Baru', 'Daftarkan mikrofon IoT ke inventaris dan dapatkan secret token SHA-256') %}
   <form id="form-register-device" method="POST" action="/devices/register" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <label for="device_id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Device Serial ID</label>
-        <input type="text" id="device_id" name="device_id" placeholder="ESP32-NOISE-004" required
-               class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
+        <label for="device_id" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Device Serial ID</label>
+        <input type="text" id="device_id" name="device_id" placeholder="ESP32-NOISE-001" required
+               class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
       </div>
       <div>
-        <label for="mac_address" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">MAC Address Perangkat</label>
-        <input type="text" id="mac_address" name="mac_address" placeholder="48:55:19:C2:A1:04" required
-               class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
+        <label for="device_name" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Nama Perangkat</label>
+        <input type="text" id="device_name" name="device_name" placeholder="Node Ruang Baca 1"
+               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
       </div>
-    </div>
-
-    <div>
-      <label for="room_id" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Penempatan Ruangan</label>
-      <select id="room_id" name="room_id" required
-              class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
-        <option value="">Pilih Ruangan Perpustakaan...</option>
-        <option value="1">Ruang Baca Utama (Lantai 1)</option>
-        <option value="2">Ruang Referensi & Jurnal (Lantai 2)</option>
-        <option value="3">Ruang Diskusi Kolaboratif A (Lantai 2)</option>
-        <option value="4">Area Koleksi Khusus / Skripsi (Lantai 3)</option>
-      </select>
     </div>
 
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <label for="sensor_type" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tipe Sensor Suara</label>
-        <select id="sensor_type" name="sensor_type"
-                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <option value="INMP441_I2S">INMP441 (Omnidirectional I2S Digital)</option>
-          <option value="MAX9814_ANALOG">MAX9814 (Auto Gain Analog)</option>
-          <option value="SIMULATOR">Simulator Telemetri Python</option>
+        <label for="room_id" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Penempatan Ruangan</label>
+        <select id="room_id" name="room_id"
+                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
+          <option value="">Belum ditentukan</option>
+          {% for r in (all_rooms or []) %}
+            <option value="{{ r.id }}">{{ r.name }} (Lt. {{ r.floor }})</option>
+          {% endfor %}
         </select>
       </div>
       <div>
-        <label for="ingress_path" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Jalur Ingress Data</label>
-        <select id="ingress_path" name="ingress_path"
-                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <option value="HYBRID">HYBRID (LAN Port 5000 + Cloudflare Tunnel)</option>
-          <option value="OFFLINE">OFFLINE (LAN Lokal Only)</option>
-          <option value="ONLINE">ONLINE (Public Ingress Only)</option>
-        </select>
+        <label for="sensor_type" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Tipe Sensor Suara</label>
+        <input type="text" id="sensor_type" name="sensor_type" placeholder="INMP441 / KY-037 / MAX9814" required
+               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
       </div>
     </div>
 
-    <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded p-4">
-      <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 block mb-1">SECRET BEARER TOKEN SHA-256</span>
-      <p class="text-xs text-slate-500 mb-2">Token ini hanya ditampilkan sekali saat registrasi. Salin ke konstanta firmware ESP32.</p>
-      <div class="font-mono text-xs text-blue-700 dark:text-blue-400 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded break-all select-all">
-        hsh_live_8f0a91e4b37c2d1590e8a7c4f62198be431d77a06f3
-      </div>
-    </div>
-
-    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
-      <button type="button" onclick="closeModal('modal-register-device')"
-              class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800">
-        Batal (ESC)
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-register-device"
+              class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded hover:bg-slate-50 dark:hover:bg-zinc-800">
+        Batal
       </button>
       <button type="submit"
               class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded transition-colors shadow-sm">
@@ -77,133 +48,138 @@
   </form>
 {% endcall %}
 
-{# -----------------------------------------------------------------------------
-   09: Modal Verifikasi & Acknowledge Insiden Kebisingan
-   ----------------------------------------------------------------------------- #}
+{# 02: Modal Edit Device #}
+{% call ui.modal_dialog('modal-device-edit', 'Edit Perangkat IoT ESP32', 'Perbarui nama, penempatan ruangan, dan tipe sensor suara') %}
+  <form id="form-edit-device" method="POST" action="/devices/0/edit" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="edit_device_name" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Nama Perangkat</label>
+      <input type="text" id="edit_device_name" name="device_name" required
+             class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label for="edit_device_room" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Ruangan</label>
+        <select id="edit_device_room" name="room_id"
+                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+          <option value="">Belum ditentukan</option>
+          {% for r in (all_rooms or []) %}
+            <option value="{{ r.id }}">{{ r.name }} (Lt. {{ r.floor }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="edit_device_sensor" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Tipe Sensor Suara</label>
+        <input type="text" id="edit_device_sensor" name="sensor_type" required
+               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+    </div>
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-device-edit" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Batal</button>
+      <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">Simpan Perubahan</button>
+    </div>
+  </form>
+{% endcall %}
+
+{# 03: Modal Tambah / Edit Ruangan #}
+{% call ui.modal_dialog('modal-room-create', 'Data Ruangan Perpustakaan', 'Tambah atau ubah zona ruangan serta ambang batas desibel') %}
+  <form id="form-room" method="POST" action="/rooms/create" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="col-span-2">
+        <label for="room_name" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Nama Ruangan</label>
+        <input type="text" id="room_name" name="name" placeholder="Ruang Baca Utama" required
+               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+      <div>
+        <label for="room_floor" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Lantai</label>
+        <input type="number" id="room_floor" name="floor" value="1" min="1" required
+               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+    </div>
+    <div>
+      <label for="room_desc" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Deskripsi</label>
+      <input type="text" id="room_desc" name="description" placeholder="Zona baca sunyi"
+             class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    </div>
+    <div class="grid grid-cols-4 gap-2">
+      <div>
+        <label for="room_normal" class="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase mb-1">Normal</label>
+        <input type="number" step="1" id="room_normal" name="threshold_normal" value="45" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+      <div>
+        <label for="room_warning" class="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase mb-1">Waspada</label>
+        <input type="number" step="1" id="room_warning" name="threshold_warning" value="55" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+      <div>
+        <label for="room_noisy" class="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase mb-1">Ribut</label>
+        <input type="number" step="1" id="room_noisy" name="threshold_noisy" value="65" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+      <div>
+        <label for="room_peak" class="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase mb-1">Peak</label>
+        <input type="number" step="1" id="room_peak" name="threshold_peak" value="85" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+      </div>
+    </div>
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-room-create" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Batal</button>
+      <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">Simpan Ruangan</button>
+    </div>
+  </form>
+{% endcall %}
+
+{# 04: Modal Tambah / Edit User (Admin Only) #}
+{% if current_user.is_authenticated and current_user.role == 'admin' %}
+{% call ui.modal_dialog('modal-user-create', 'Data Akun User / Admin', 'Kelola akses login petugas dan administrator') %}
+  <form id="form-user" method="POST" action="/users/create" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="user_username" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Username</label>
+      <input type="text" id="user_username" name="username" required
+             class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label for="user_role" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Role</label>
+        <select id="user_role" name="role" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+          <option value="petugas">Petugas</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div>
+        <label for="user_active" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Status</label>
+        <select id="user_active" name="is_active" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+          <option value="1">Aktif</option>
+          <option value="0">Nonaktif</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label for="user_password" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Password</label>
+      <input type="password" id="user_password" name="password" placeholder="Kosongkan saat edit jika tidak diubah"
+             class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    </div>
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-user-create" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Batal</button>
+      <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">Simpan User</button>
+    </div>
+  </form>
+{% endcall %}
+{% endif %}
+
+{# 05: Modal Verifikasi & Acknowledge Insiden Kebisingan #}
 {% call ui.modal_dialog('modal-ack-alert', 'Verifikasi & Tindak Lanjut Insiden Kebisingan', 'Catat tindakan penanganan staf perpustakaan untuk audit kepatuhan akustik') %}
   <form id="form-ack-alert" method="POST" action="/alerts/acknowledge" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" id="ack_alert_id" name="alert_id" value="">
-    
-    <div class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded p-3 text-xs font-mono space-y-1">
-      <div class="flex justify-between text-slate-600 dark:text-slate-400">
-        <span>INSIDEN ID: <strong id="ack_incident_code" class="text-slate-900 dark:text-slate-100">ALT-2026-0084</strong></span>
-        <span>STATUS: <span class="text-red-700 dark:text-red-400 font-bold">RIBUT / CRITICAL</span></span>
-      </div>
-      <div class="flex justify-between text-slate-600 dark:text-slate-400">
-        <span>LOKASI: <strong id="ack_room_label" class="text-slate-900 dark:text-slate-100">Ruang Baca Utama</strong></span>
-        <span>TELEMETRI: <strong id="ack_db_label" class="text-red-700 dark:text-red-400 font-bold">68.4 dB</strong> (Batas: 55 dB)</span>
-      </div>
-    </div>
-
     <div>
-      <label for="action_notes" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Catatan Tindakan Staf Petugas</label>
-      <textarea id="action_notes" name="action_notes" rows="4" required
-                placeholder="Deskripsikan tindakan lapangan (contoh: Petugas mendatangi meja kelompok tengah lantai 1 dan menegur pengunjung yang berbicara keras)..."
-                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-600"></textarea>
+      <label for="action_notes" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Catatan Tindakan Staf Petugas</label>
+      <textarea id="action_notes" name="action_notes" rows="3" required
+                placeholder="Deskripsikan tindakan lapangan..."
+                class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600"></textarea>
     </div>
-
-    <div class="flex items-center gap-2">
-      <input type="checkbox" id="send_telegram_update" name="send_telegram_update" value="1" checked
-             class="w-4 h-4 text-blue-700 border-slate-300 rounded focus:ring-blue-600">
-      <label for="send_telegram_update" class="text-xs text-slate-700 dark:text-slate-300">
-        Kirim konfirmasi penyelesaian ke grup Telegram Pengawas Perpustakaan
-      </label>
-    </div>
-
-    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
-      <button type="button" onclick="closeModal('modal-ack-alert')"
-              class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800">
-        Tutup
-      </button>
-      <button type="submit"
-              class="px-4 py-2 text-xs font-semibold text-white bg-green-700 hover:bg-green-800 rounded transition-colors shadow-sm">
-        Simpan Resolusi Insiden &rarr;
-      </button>
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-ack-alert" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Tutup</button>
+      <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-green-700 hover:bg-green-800 rounded">Simpan Resolusi &rarr;</button>
     </div>
   </form>
 {% endcall %}
-
-{# -----------------------------------------------------------------------------
-   10: Modal Kalibrasi & Edit Ambang Batas Ruangan
-   ----------------------------------------------------------------------------- #}
-{% call ui.modal_dialog('modal-edit-threshold', 'Kalibrasi Parameter Ambang Batas Ruangan', 'Konfigurasi klasifikasi rule-based, histeresis, dan cooldown alert') %}
-  <form id="form-edit-threshold" method="POST" action="/rules/update" class="space-y-4">
-    <input type="hidden" id="threshold_room_id" name="room_id" value="">
-
-    <div>
-      <label for="threshold_room_select" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Pilih Ruangan</label>
-      <select id="threshold_room_select" name="room_select"
-              class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-        <option value="1">Ruang Baca Utama (Lantai 1) &bull; Saat ini: 55 dB</option>
-        <option value="2">Ruang Referensi & Jurnal (Lantai 2) &bull; Saat ini: 50 dB</option>
-        <option value="3">Ruang Diskusi A (Lantai 2) &bull; Saat ini: 65 dB</option>
-        <option value="4">Area Koleksi Khusus (Lantai 3) &bull; Saat ini: 45 dB</option>
-      </select>
-    </div>
-
-    <div class="grid grid-cols-2 gap-4">
-      <div>
-        <label for="limit_db" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Ambang Batas Maksimum (Leq)</label>
-        <div class="flex items-center">
-          <input type="number" id="limit_db" name="limit_db" value="55.0" step="0.5" min="30.0" max="100.0" required
-                 class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded-l bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <span class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-l-0 border-slate-300 dark:border-slate-700 rounded-r text-xs font-mono text-slate-600 dark:text-slate-400">dB</span>
-        </div>
-      </div>
-      <div>
-        <label for="hysteresis_db" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Margin Histeresis Reset</label>
-        <div class="flex items-center">
-          <input type="number" id="hysteresis_db" name="hysteresis_db" value="2.0" step="0.5" min="0.5" max="10.0" required
-                 class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded-l bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <span class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-l-0 border-slate-300 dark:border-slate-700 rounded-r text-xs font-mono text-slate-600 dark:text-slate-400">dB</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-4">
-      <div>
-        <label for="cooldown_sec" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Cooldown Alert Telegram</label>
-        <div class="flex items-center">
-          <input type="number" id="cooldown_sec" name="cooldown_sec" value="180" step="10" min="30" max="3600" required
-                 class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded-l bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <span class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-l-0 border-slate-300 dark:border-slate-700 rounded-r text-xs font-mono text-slate-600 dark:text-slate-400">detik</span>
-        </div>
-      </div>
-      <div>
-        <label for="peak_trigger_db" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Trigger Instan Peak dB</label>
-        <div class="flex items-center">
-          <input type="number" id="peak_trigger_db" name="peak_trigger_db" value="80.0" step="1.0" min="50.0" max="120.0" required
-                 class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 rounded-l bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-          <span class="px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-l-0 border-slate-300 dark:border-slate-700 rounded-r text-xs font-mono text-slate-600 dark:text-slate-400">dB</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3">
-      <button type="button" onclick="closeModal('modal-edit-threshold')"
-              class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800">
-        Batal
-      </button>
-      <button type="submit"
-              class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded transition-colors shadow-sm">
-        Simpan Parameter Aturan &rarr;
-      </button>
-    </div>
-  </form>
-{% endcall %}
-
-<script>
-  function openModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.remove('hidden');
-  }
-  function closeModal(id) {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('hidden');
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('[role="dialog"]').forEach(el => el.classList.add('hidden'));
-    }
-  });
-</script>

@@ -1,18 +1,41 @@
+from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from app.models.room import Room
 from app.models.device import Device
 from app.models.reading import Reading
-from app.models.alert import AlertEvent, AuditLog
+from app.models.alert import AlertEvent, AuditLog, AppSetting, TZ_OFFSETS, format_dt_tz
+from app.services.telegram import TelegramNotifier, DEFAULT_TEMPLATE
+from app.models.user import User
+from app.security.auth import require_role
 from app.services.classifier import RuleBasedClassifier
 from app.extensions import db
 
 bp = Blueprint('web_dashboard', __name__)
 
+
+def _audit(action, details=''):
+    uid = current_user.id if current_user and current_user.is_authenticated else None
+    db.session.add(AuditLog(
+        user_id=uid,
+        action=action,
+        ip_address=request.remote_addr,
+        details=details,
+    ))
+
+
+def _whole_db(val, default_val):
+    try:
+        return float(int(float(val)))
+    except (TypeError, ValueError):
+        return float(int(float(default_val)))
+
+
 @bp.route('/')
 @login_required
 def index():
     return redirect(url_for('web_dashboard.dashboard'))
+
 
 @bp.route('/dashboard')
 @login_required
@@ -23,7 +46,7 @@ def dashboard():
         latest = Reading.query.filter_by(room_id=r.id).order_by(Reading.measured_at.desc()).first()
         active_alert = AlertEvent.query.filter_by(room_id=r.id, status='OPEN').first()
         leq = RuleBasedClassifier.calculate_leq_30s(r.id)
-        
+
         status = 'TENANG'
         if active_alert:
             status = active_alert.level
@@ -39,55 +62,362 @@ def dashboard():
             'status': status,
             'db_avg': latest.db_avg if latest else 32.5,
             'db_peak': latest.db_peak if latest else 36.0,
-            'leq_30s': leq
+            'leq_30s': leq,
         })
 
     recent_alerts = AlertEvent.query.order_by(AlertEvent.started_at.desc()).limit(10).all()
-    return render_template('dashboard.html', rooms=room_data, alerts=recent_alerts, active_nav='dashboard')
+    return render_template('dashboard.html', rooms=room_data, all_rooms=rooms, alerts=recent_alerts, active_nav='dashboard')
+
+
+@bp.route('/rooms')
+@login_required
+def rooms_index():
+    first_room = Room.query.order_by(Room.floor, Room.id).first()
+    if first_room:
+        return redirect(url_for('web_dashboard.room_detail', room_id=first_room.id))
+    return render_template('room_detail.html', room=None, all_rooms=[], readings=[], alerts=[], active_nav='rooms')
+
 
 @bp.route('/rooms/<int:room_id>')
 @login_required
 def room_detail(room_id):
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
     room = db.session.get(Room, room_id)
     if not room:
-        return redirect(url_for('web_dashboard.dashboard'))
+        return redirect(url_for('web_dashboard.rooms_index'))
     readings = Reading.query.filter_by(room_id=room.id).order_by(Reading.measured_at.desc()).limit(30).all()
     alerts = AlertEvent.query.filter_by(room_id=room.id).order_by(AlertEvent.started_at.desc()).limit(5).all()
-    return render_template('room_detail.html', room=room, readings=readings, alerts=alerts, active_nav='rooms')
+    return render_template('room_detail.html', room=room, all_rooms=all_rooms, readings=readings, alerts=alerts, active_nav='rooms')
+
+
+@bp.route('/rooms/create', methods=['POST'])
+@login_required
+def create_room_web():
+    name = (request.form.get('name') or '').strip()
+    floor = int(request.form.get('floor') or 1)
+    description = (request.form.get('description') or '').strip()
+    if not name or Room.query.filter_by(name=name).first():
+        flash('Nama ruangan wajib diisi dan tidak boleh duplikat.', 'error')
+        return redirect(url_for('web_dashboard.dashboard'))
+    room = Room(
+        name=name,
+        floor=floor,
+        description=description or None,
+        threshold_normal=_whole_db(request.form.get('threshold_normal'), 45),
+        threshold_warning=_whole_db(request.form.get('threshold_warning'), 55),
+        threshold_noisy=_whole_db(request.form.get('threshold_noisy'), 65),
+        threshold_peak=_whole_db(request.form.get('threshold_peak'), 85),
+    )
+    db.session.add(room)
+    _audit('ROOM_CREATE', f'Tambah ruangan {room.name}')
+    db.session.commit()
+    flash(f'Ruangan {room.name} berhasil ditambahkan.', 'success')
+    return redirect(url_for('web_dashboard.dashboard'))
+
+
+@bp.route('/rooms/<int:room_id>/edit', methods=['POST'])
+@login_required
+def edit_room_web(room_id):
+    room = db.session.get(Room, room_id)
+    if room:
+        name = (request.form.get('name') or '').strip()
+        if name:
+            room.name = name
+        room.floor = int(request.form.get('floor') or room.floor)
+        room.description = (request.form.get('description') or '').strip() or None
+        room.threshold_normal = _whole_db(request.form.get('threshold_normal'), room.threshold_normal)
+        room.threshold_warning = _whole_db(request.form.get('threshold_warning'), room.threshold_warning)
+        room.threshold_noisy = _whole_db(request.form.get('threshold_noisy'), room.threshold_noisy)
+        room.threshold_peak = _whole_db(request.form.get('threshold_peak'), room.threshold_peak)
+        _audit('ROOM_EDIT', f'Ubah ruangan {room.name}')
+        db.session.commit()
+        flash(f'Ruangan {room.name} berhasil diperbarui.', 'success')
+    return redirect(request.referrer or url_for('web_dashboard.dashboard'))
+
+
+@bp.route('/rooms/<int:room_id>/delete', methods=['POST'])
+@login_required
+def delete_room_web(room_id):
+    room = db.session.get(Room, room_id)
+    if room:
+        Device.query.filter_by(room_id=room.id).update({'room_id': None})
+        Reading.query.filter_by(room_id=room.id).delete()
+        AlertEvent.query.filter_by(room_id=room.id).delete()
+        _audit('ROOM_DELETE', f'Hapus ruangan {room.name}')
+        db.session.delete(room)
+        db.session.commit()
+        flash(f'Ruangan {room.name} berhasil dihapus.', 'success')
+    return redirect(url_for('web_dashboard.dashboard'))
+
 
 @bp.route('/alerts')
 @login_required
 def alerts():
     all_alerts = AlertEvent.query.order_by(AlertEvent.started_at.desc()).all()
-    return render_template('alerts.html', alerts=all_alerts, active_nav='alerts')
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('alerts.html', alerts=all_alerts, all_rooms=all_rooms, active_nav='alerts')
+
 
 @bp.route('/devices')
 @login_required
 def devices():
     all_devices = Device.query.all()
-    all_rooms = Room.query.all()
-    return render_template('devices.html', devices=all_devices, rooms=all_rooms, active_nav='devices')
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('devices.html', devices=all_devices, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
+
+
+@bp.route('/devices/register', methods=['POST'])
+@login_required
+def register_device_web():
+    device_code = (request.form.get('device_id') or '').strip()
+    name = (request.form.get('device_name') or '').strip() or f"Node {device_code}"
+    room_id = request.form.get('room_id')
+    sensor_type = (request.form.get('sensor_type') or '').strip() or 'INMP441'
+    if device_code and not Device.query.filter_by(device_code=device_code).first():
+        dev = Device(
+            device_code=device_code,
+            name=name,
+            room_id=int(room_id) if room_id and room_id.isdigit() else None,
+            sensor_type=sensor_type,
+            status='OFFLINE',
+        )
+        db.session.add(dev)
+        db.session.flush()
+        raw_token = dev.generate_token()
+        _audit('DEVICE_REGISTER', f'Registrasi perangkat {device_code}')
+        db.session.commit()
+        flash(f'Perangkat {device_code} terdaftar.', 'success')
+    else:
+        flash('Device ID tidak valid atau sudah terdaftar.', 'error')
+    return redirect(url_for('web_dashboard.devices'))
+
+
+@bp.route('/devices/<int:device_id>/edit', methods=['POST'])
+@login_required
+def edit_device_web(device_id):
+    dev = db.session.get(Device, device_id)
+    if dev:
+        name = (request.form.get('device_name') or '').strip()
+        if name:
+            dev.name = name
+        room_id = request.form.get('room_id')
+        dev.room_id = int(room_id) if room_id and room_id.isdigit() else None
+        sensor_type = (request.form.get('sensor_type') or '').strip()
+        if sensor_type:
+            dev.sensor_type = sensor_type
+        _audit('DEVICE_EDIT', f'Ubah perangkat {dev.device_code}')
+        db.session.commit()
+        flash(f'Perangkat {dev.device_code} berhasil diperbarui.', 'success')
+    return redirect(url_for('web_dashboard.devices'))
+
+
+@bp.route('/devices/<int:device_id>/delete', methods=['POST'])
+@login_required
+def delete_device_web(device_id):
+    dev = db.session.get(Device, device_id)
+    if dev:
+        Reading.query.filter_by(device_id=dev.id).delete()
+        _audit('DEVICE_DELETE', f'Hapus perangkat {dev.device_code}')
+        db.session.delete(dev)
+        db.session.commit()
+        flash(f'Perangkat {dev.device_code} berhasil dihapus.', 'success')
+    return redirect(url_for('web_dashboard.devices'))
+
+
+@bp.route('/devices/<int:device_id>/rotate', methods=['POST'])
+@login_required
+def rotate_device_web(device_id):
+    dev = db.session.get(Device, device_id)
+    if dev:
+        dev.generate_token()
+        _audit('DEVICE_ROTATE_TOKEN', f'Rotate token {dev.device_code}')
+        db.session.commit()
+        flash(f'Token baru {dev.device_code} berhasil dibuat.', 'success')
+    return redirect(url_for('web_dashboard.devices'))
+
 
 @bp.route('/settings', methods=['GET', 'POST'])
 @login_required
 def settings():
-    rooms = Room.query.all()
+    rooms = Room.query.order_by(Room.floor, Room.id).all()
     if request.method == 'POST':
         room_id = request.form.get('room_id')
-        r = db.session.get(Room, int(room_id))
+        r = db.session.get(Room, int(room_id)) if room_id and room_id.isdigit() else None
         if r:
-            r.threshold_normal = float(request.form.get('threshold_normal', r.threshold_normal))
-            r.threshold_warning = float(request.form.get('threshold_warning', r.threshold_warning))
-            r.threshold_noisy = float(request.form.get('threshold_noisy', r.threshold_noisy))
-            r.threshold_peak = float(request.form.get('threshold_peak', r.threshold_peak))
+            r.threshold_normal = _whole_db(request.form.get('threshold_normal'), r.threshold_normal)
+            r.threshold_warning = _whole_db(request.form.get('threshold_warning'), r.threshold_warning)
+            r.threshold_noisy = _whole_db(request.form.get('threshold_noisy'), r.threshold_noisy)
+            r.threshold_peak = _whole_db(request.form.get('threshold_peak'), r.threshold_peak)
             r.cooldown_minutes = int(request.form.get('cooldown_minutes', r.cooldown_minutes))
+            _audit('THRESHOLD_UPDATE', f'Ubah ambang batas {r.name}')
             db.session.commit()
             flash('Ambang batas berhasil diperbarui.', 'success')
-    return render_template('settings.html', rooms=rooms, active_nav='settings')
+    return render_template('settings.html', rooms=rooms, all_rooms=rooms, active_nav='settings')
+
+
+@bp.route('/users')
+@login_required
+@require_role('admin')
+def users():
+    all_users = User.query.order_by(User.id).all()
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('users.html', users=all_users, all_rooms=all_rooms, active_nav='users')
+
+
+@bp.route('/users/create', methods=['POST'])
+@login_required
+@require_role('admin')
+def create_user_web():
+    username = (request.form.get('username') or '').strip()
+    password = request.form.get('password') or ''
+    role = request.form.get('role', 'petugas')
+    if role not in ('admin', 'petugas'):
+        role = 'petugas'
+    if not username or not password or User.query.filter_by(username=username).first():
+        flash('Username/password tidak valid atau username sudah ada.', 'error')
+        return redirect(url_for('web_dashboard.users'))
+    u = User(username=username, role=role, is_active=True)
+    u.set_password(password)
+    db.session.add(u)
+    _audit('USER_CREATE', f'Tambah user {u.username} ({u.role})')
+    db.session.commit()
+    flash(f'User {u.username} ({u.role}) berhasil ditambahkan.', 'success')
+    return redirect(url_for('web_dashboard.users'))
+
+
+@bp.route('/users/<int:user_id>/edit', methods=['POST'])
+@login_required
+@require_role('admin')
+def edit_user_web(user_id):
+    u = db.session.get(User, user_id)
+    if u:
+        new_username = (request.form.get('username') or '').strip()
+        if new_username and new_username != u.username:
+            if User.query.filter(User.username == new_username, User.id != u.id).first():
+                flash(f'Username {new_username} sudah digunakan.', 'error')
+                return redirect(url_for('web_dashboard.users'))
+            u.username = new_username
+        role = request.form.get('role')
+        is_active = request.form.get('is_active')
+        if u.id == current_user.id:
+            if role in ('admin', 'petugas') and role != u.role:
+                flash('Tidak dapat mengubah role akun yang sedang login.', 'error')
+                return redirect(url_for('web_dashboard.users'))
+            if is_active == '0':
+                flash('Tidak dapat menonaktifkan akun yang sedang login.', 'error')
+                return redirect(url_for('web_dashboard.users'))
+        if role in ('admin', 'petugas'):
+            u.role = role
+        if is_active is not None:
+            u.is_active = is_active == '1'
+        password = (request.form.get('password') or '').strip()
+        if password:
+            u.set_password(password)
+        _audit('USER_EDIT', f'Ubah user {u.username}')
+        db.session.commit()
+        flash(f'User {u.username} berhasil diperbarui.', 'success')
+    return redirect(url_for('web_dashboard.users'))
+
+
+@bp.route('/users/<int:user_id>/delete', methods=['POST'])
+@login_required
+@require_role('admin')
+def delete_user_web(user_id):
+    if user_id == current_user.id:
+        flash('Tidak dapat menghapus akun yang sedang login.', 'error')
+        return redirect(url_for('web_dashboard.users'))
+    u = db.session.get(User, user_id)
+    if u:
+        _audit('USER_DELETE', f'Hapus user {u.username}')
+        db.session.delete(u)
+        db.session.commit()
+        flash(f'User {u.username} berhasil dihapus.', 'success')
+    return redirect(url_for('web_dashboard.users'))
+
 
 @bp.route('/system')
 @login_required
 def system():
-    devices = Device.query.all()
+    devices_list = Device.query.all()
     logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).limit(15).all()
-    return render_template('system.html', devices=devices, logs=logs, active_nav='system')
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('system.html', devices=devices_list, logs=logs, all_rooms=all_rooms, active_nav='system')
+
+
+@bp.route('/alerts/acknowledge', methods=['POST'])
+@login_required
+def acknowledge_alert_web():
+    alert_id = request.form.get('alert_id')
+    notes = (request.form.get('action_notes') or '').strip()
+    if alert_id and alert_id.isdigit():
+        alert = db.session.get(AlertEvent, int(alert_id))
+        if alert:
+            alert.status = 'ACKNOWLEDGED'
+            alert.acknowledged_at = datetime.now(timezone.utc)
+            alert.acknowledged_by = current_user.id
+            db.session.add(AuditLog(
+                user_id=current_user.id,
+                action='ACK_ALERT',
+                target_type='AlertEvent',
+                target_id=str(alert.id),
+                ip_address=request.remote_addr,
+                details=notes or 'Diakui via dashboard web',
+            ))
+            db.session.commit()
+            flash(f'Alert #{alert.id} berhasil diakui.', 'success')
+    return redirect(url_for('web_dashboard.alerts'))
+
+
+@bp.route('/notifications', methods=['GET', 'POST'])
+@login_required
+def notifications():
+    if request.method == 'POST':
+        AppSetting.set_val('telegram_enabled', '1' if request.form.get('telegram_enabled') == '1' else '0')
+        AppSetting.set_val('telegram_bot_token', (request.form.get('bot_token') or '').strip())
+        AppSetting.set_val('telegram_chat_id', (request.form.get('chat_id') or '').strip())
+        AppSetting.set_val('telegram_message_template', request.form.get('message_template') or DEFAULT_TEMPLATE)
+        db.session.add(AuditLog(
+            user_id=current_user.id,
+            action='UPDATE_NOTIFICATION_CONFIG',
+            ip_address=request.remote_addr,
+            details='Konfigurasi notifikasi Telegram diperbarui',
+        ))
+        db.session.commit()
+        flash('Konfigurasi notifikasi Telegram disimpan.', 'success')
+        return redirect(url_for('web_dashboard.notifications'))
+
+    cfg = TelegramNotifier.get_config()
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('notifications.html', cfg=cfg, all_rooms=all_rooms, active_nav='notifications')
+
+
+@bp.route('/notifications/test', methods=['POST'])
+@login_required
+def notifications_test():
+    cfg = TelegramNotifier.get_config()
+    ok = TelegramNotifier.send_raw(cfg['bot_token'], cfg['chat_id'], 'Tes koneksi notifikasi *Hushhh Telemetry v0.0.1* berhasil.')
+    flash('Pesan tes Telegram berhasil dikirim.' if ok else 'Gagal mengirim tes Telegram. Periksa Bot Token & Chat ID.', 'success' if ok else 'error')
+    return redirect(url_for('web_dashboard.notifications'))
+
+
+@bp.route('/logs', methods=['GET', 'POST'])
+@login_required
+def logs():
+    if request.method == 'POST':
+        tz = request.form.get('timezone', 'UTC')
+        if tz in TZ_OFFSETS:
+            AppSetting.set_val('display_timezone', tz)
+            _audit('LOG_TIMEZONE_UPDATE', f'Ubah zona waktu log ke {tz}')
+            db.session.commit()
+            flash(f'Zona waktu tampilan diubah ke {tz}.', 'success')
+        return redirect(url_for('web_dashboard.logs'))
+
+    tz = AppSetting.get_val('display_timezone', 'UTC')
+    audit_logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).limit(50).all()
+    log_rows = [{
+        'time_str': format_dt_tz(row.timestamp, tz),
+        'username': row.user.username if row.user else 'SYSTEM',
+        'action': row.action,
+    } for row in audit_logs]
+    all_rooms = Room.query.order_by(Room.floor, Room.id).all()
+    return render_template('logs.html', logs=log_rows, current_tz=tz, tz_options=list(TZ_OFFSETS.keys()), all_rooms=all_rooms, active_nav='logs')

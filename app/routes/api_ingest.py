@@ -18,6 +18,7 @@ bp = Blueprint('api_ingest', __name__)
 @device_token_required
 def ingest(device):
     """IoT Acoustic Telemetry Ingestion (Single or Batch)."""
+    t0 = time.perf_counter()
     if not rate_limiter.is_allowed(f"ingest:{device.id}", max_requests=current_app.config.get('RATE_LIMIT_INGEST', 10), window_sec=1.0):
         return jsonify({'error': 'Rate limit exceeded'}), 429
 
@@ -76,6 +77,11 @@ def ingest(device):
                 if alert:
                     TelegramNotifier.send_alert(alert, room)
 
+    req_latency = items[0].get('latency_ms') if isinstance(items[0], dict) else None
+    device.last_latency_ms = int(req_latency) if req_latency is not None else max(1, int((time.perf_counter() - t0) * 1000))
+    hb_data = request.get_json(silent=True) or {}
+    if hb_data.get('latency_ms') is not None:
+        device.last_latency_ms = int(hb_data['latency_ms'])
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()

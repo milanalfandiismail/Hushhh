@@ -10,20 +10,26 @@
     </div>
   </div>
 
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-    <div class="divide-y divide-slate-100 dark:divide-slate-800">
-      {% for alert in alerts %}
-        {{ ui.alert_item(
-          alert.room.name ~ ' (Lt. ' ~ alert.room.floor ~ ')',
-          alert.trigger_db ~ ' dBA',
-          alert.started_at.strftime('%Y-%m-%d %H:%M:%S UTC'),
-          alert.level,
-          alert.status
-        ) }}
-      {% else %}
-        <div class="p-8 text-center text-sm text-slate-400">Belum ada riwayat insiden tercatat.</div>
-      {% endfor %}
-    </div>
+  <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+    <table class="w-full text-left border-collapse">
+      <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+        {% for alert in alerts %}
+          {{ ui.alert_item({
+            'id': alert.id,
+            'timestamp': alert.started_at,
+            'room_name': alert.room.name if alert.room else 'Ruangan',
+            'room_floor': 'Lantai ' ~ (alert.room.floor if alert.room else 1),
+            'device_id': 'ESP32',
+            'measured_db': alert.trigger_db,
+            'peak_db': alert.trigger_db,
+            'threshold_db': alert.room.threshold_noisy if alert.room else 65,
+            'status': alert.status
+          }) }}
+        {% else %}
+          <tr><td colspan="5" class="p-8 text-center text-sm text-slate-400">Belum ada riwayat insiden tercatat.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}

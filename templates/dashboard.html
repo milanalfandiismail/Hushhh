@@ -3,68 +3,111 @@
 
 {% block content %}
 <div class="space-y-6">
-  <!-- Top Stat Cards -->
   <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-    <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Ruangan</span>
-      <p class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">{{ rooms|length }}</p>
-      <span class="text-xs text-slate-400 mt-0.5 block">Semua zona terpantau</span>
+    <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
+      <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Total Ruangan</span>
+      <p class="text-2xl font-bold font-mono text-slate-900 dark:text-zinc-100 mt-1">{{ rooms|length }}</p>
+      <span class="text-xs text-slate-400 dark:text-zinc-500 mt-0.5 block">Semua zona terpantau</span>
     </div>
-    <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Normal</span>
-      <p class="text-2xl font-bold font-mono text-emerald-600 mt-1">
+    <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
+      <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Status Normal</span>
+      <p class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
         {{ rooms|selectattr('status', 'in', ['TENANG', 'NORMAL'])|list|length }}
       </p>
-      <span class="text-xs text-slate-400 mt-0.5 block">Kondisi kondusif</span>
+      <span class="text-xs text-slate-400 dark:text-zinc-500 mt-0.5 block">Kondisi kondusif</span>
     </div>
-    <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Waspada</span>
-      <p class="text-2xl font-bold font-mono text-amber-600 mt-1">
+    <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
+      <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Status Waspada</span>
+      <p class="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
         {{ rooms|selectattr('status', 'equalto', 'WASPADA')|list|length }}
       </p>
-      <span class="text-xs text-slate-400 mt-0.5 block">Mendekati ambang batas</span>
+      <span class="text-xs text-slate-400 dark:text-zinc-500 mt-0.5 block">Mendekati ambang batas</span>
     </div>
-    <div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status Ribut</span>
-      <p class="text-2xl font-bold font-mono text-red-600 mt-1">
+    <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
+      <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Status Ribut</span>
+      <p class="text-2xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
         {{ rooms|selectattr('status', 'equalto', 'RIBUT')|list|length }}
       </p>
-      <span class="text-xs text-slate-400 mt-0.5 block">Memerlukan penertiban</span>
+      <span class="text-xs text-slate-400 dark:text-zinc-500 mt-0.5 block">Memerlukan penertiban</span>
     </div>
   </div>
 
-  <!-- Room Cards Grid -->
   <div>
-    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Status Ruangan Real-Time</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {% for item in rooms %}
-        {{ ui.room_card(
-          item.room,
-          {'status': item.status, 'db_avg': item.leq_30s, 'db_peak': item.db_peak}
-        ) }}
-      {% endfor %}
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-sm font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Status Ruangan Real-Time</h2>
+      <button type="button" data-modal-open="modal-room-create"
+              class="px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">
+        + Tambah Ruangan
+      </button>
     </div>
+
+    {% if rooms %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for item in rooms %}
+          <div class="space-y-2">
+            {{ ui.room_card(
+              item.room,
+              {'status': item.status, 'db_avg': item.leq_30s, 'db_peak': item.db_peak}
+            ) }}
+            <div class="flex items-center justify-end gap-2 px-1">
+              <button type="button"
+                      data-edit-room="{{ item.room.id }}"
+                      data-room-name="{{ item.room.name }}"
+                      data-room-floor="{{ item.room.floor }}"
+                      data-room-desc="{{ item.room.description or '' }}"
+                      data-room-normal="{{ item.room.threshold_normal }}"
+                      data-room-warning="{{ item.room.threshold_warning }}"
+                      data-room-noisy="{{ item.room.threshold_noisy }}"
+                      data-room-peak="{{ item.room.threshold_peak }}"
+                      class="px-2 py-1 text-[11px] font-medium border border-slate-200 dark:border-zinc-700 rounded text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800">
+                Edit
+              </button>
+              <form method="POST" action="/rooms/{{ item.room.id }}/delete" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="px-2 py-1 text-[11px] font-medium border border-red-200 dark:border-red-900 rounded text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
+                  Hapus
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="p-8 text-center bg-white dark:bg-zinc-900 border border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
+        <p class="text-sm text-slate-600 dark:text-zinc-300 font-medium">Belum ada ruangan terdaftar.</p>
+        <p class="text-xs text-slate-400 dark:text-zinc-500 mt-1 mb-4">Tambahkan ruangan terlebih dahulu sebelum mendaftarkan sensor ESP32.</p>
+        <button type="button" data-modal-open="modal-room-create"
+                class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">
+          + Tambah Ruangan Pertama
+        </button>
+      </div>
+    {% endif %}
   </div>
 
-  <!-- Incident Stream Table -->
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
-    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-      <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Aliran Insiden Kebisingan Terakhir</h3>
-      <a href="{{ url_for('web_dashboard.alerts') }}" class="text-xs text-primary-600 hover:underline">Lihat Semua Alert</a>
+  <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+    <div class="p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+      <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">Aliran Insiden Kebisingan Terakhir</h3>
+      <a href="{{ url_for('web_dashboard.alerts') }}" class="text-xs text-blue-700 dark:text-blue-400 hover:underline">Lihat Semua Alert</a>
     </div>
-    <div class="divide-y divide-slate-100 dark:divide-slate-800">
-      {% for alert in alerts %}
-        {{ ui.alert_item(
-          alert.room.name ~ ' (Lt. ' ~ alert.room.floor ~ ')',
-          alert.trigger_db ~ ' dBA',
-          alert.started_at.strftime('%H:%M:%S UTC'),
-          alert.level,
-          alert.status
-        ) }}
-      {% else %}
-        <div class="p-6 text-center text-sm text-slate-400">Tidak ada insiden kebisingan yang tercatat.</div>
-      {% endfor %}
-    </div>
+    <table class="w-full text-left border-collapse">
+      <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+        {% for alert in alerts %}
+          {{ ui.alert_item({
+            'id': alert.id,
+            'timestamp': alert.started_at,
+            'room_name': alert.room.name if alert.room else 'Ruangan',
+            'room_floor': 'Lantai ' ~ (alert.room.floor if alert.room else 1),
+            'device_id': 'ESP32',
+            'measured_db': alert.trigger_db,
+            'peak_db': alert.trigger_db,
+            'threshold_db': alert.room.threshold_noisy if alert.room else 65,
+            'status': alert.status
+          }) }}
+        {% else %}
+          <tr><td colspan="5" class="p-6 text-center text-sm text-slate-400 dark:text-zinc-500">Tidak ada insiden kebisingan yang tercatat.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 {% endblock %}

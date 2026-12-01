@@ -14,6 +14,7 @@ class Device(db.Model):
     room_id = db.Column(db.Integer, db.ForeignKey('rooms.id'), nullable=True)
     status = db.Column(db.String(16), default='OFFLINE', nullable=False)  # 'ONLINE', 'OFFLINE', 'ANOMALY'
     last_seen = db.Column(db.DateTime, nullable=True)
+    last_latency_ms = db.Column(db.Integer, nullable=True)
     firmware_version = db.Column(db.String(16), default='1.0.0', nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
@@ -21,6 +22,11 @@ class Device(db.Model):
     room = db.relationship('Room', back_populates='devices')
     tokens = db.relationship('DeviceToken', back_populates='device', lazy='dynamic', cascade='all, delete-orphan')
     readings = db.relationship('Reading', back_populates='device', lazy='dynamic')
+
+    @property
+    def active_token(self):
+        tok = self.tokens.filter_by(status='ACTIVE').order_by(DeviceToken.id.desc()).first()
+        return tok.raw_token if tok else None
 
     def generate_token(self) -> str:
         """Generate a cryptographically secure raw token, store only SHA-256 hash."""
@@ -35,6 +41,7 @@ class Device(db.Model):
         new_token = DeviceToken(
             device_id=self.id,
             token_hash=token_hash,
+            raw_token=raw_token,
             status='ACTIVE'
         )
         db.session.add(new_token)
@@ -46,6 +53,7 @@ class DeviceToken(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     device_id = db.Column(db.Integer, db.ForeignKey('devices.id'), nullable=False)
     token_hash = db.Column(db.String(64), nullable=False, index=True)
+    raw_token = db.Column(db.String(128), nullable=True)
     status = db.Column(db.String(16), default='ACTIVE', nullable=False) # 'ACTIVE', 'REVOKED'
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     revoked_at = db.Column(db.DateTime, nullable=True)

@@ -1,0 +1,341 @@
+from app import create_app
+from app.config import Config
+from app.extensions import db
+from app.models.user import User
+from app.models.room import Room
+from app.models.device import Device
+from app.models.alert import AlertEvent
+
+
+class TestUIConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+    DB_PATH = ':memory:'
+    CSRF_ENABLED = False
+
+
+def test_ui_modal_and_routes_wiring():
+    app = create_app(TestUIConfig)
+
+    with app.app_context():
+        db.create_all()
+        user = User(username='petugas_ui', role='STAFF')
+        user.set_password('secret123')
+        room = Room(name='Ruang Uji UI', floor=1)
+        db.session.add_all([user, room])
+        db.session.commit()
+
+        alert = AlertEvent(room_id=room.id, level='RIBUT', trigger_db=72.0, status='OPEN')
+        db.session.add(alert)
+        db.session.commit()
+        alert_id = alert.id
+        room_id = room.id
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'petugas_ui', 'password': 'secret123'})
+
+    dev_page = client.get('/devices')
+    assert b'data-modal-open="modal-register-device"' in dev_page.data
+    reg = client.post('/devices/register', data={
+        'device_id': 'ESP32-UI-01',
+        'mac_address': 'AA:BB:CC:DD:EE:01',
+        'room_id': str(room_id),
+        'sensor_type': 'INMP441_I2S',
+    }, follow_redirects=True)
+    assert reg.status_code == 200
+    assert b'ESP32-UI-01' in reg.data
+
+    detail = client.get(f'/rooms/{room_id}')
+    assert b'id="roomNoiseChart"' in detail.data
+
+    ack = client.post('/alerts/acknowledge', data={
+        'alert_id': str(alert_id),
+        'action_notes': 'Sudah ditegur petugas',
+    }, follow_redirects=True)
+    assert ack.status_code == 200
+    assert b'Telah Ditinjau' in ack.data
+
+def test_no_inline_scripts_or_handlers():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        user = User(username='csp_check', role='admin')
+        user.set_password('secret123')
+        db.session.add(user)
+        db.session.commit()
+
+    client = app.test_client()
+    login_page = client.get('/login')
+    assert b'<script>' not in login_page.data
+    assert b'onclick=' not in login_page.data
+
+    client.post('/login', data={'username': 'csp_check', 'password': 'secret123'})
+    for route in ['/dashboard', '/devices', '/alerts', '/settings', '/system']:
+        resp = client.get(route)
+        assert resp.status_code == 200
+        assert b'<script>' not in resp.data
+        assert b'onclick=' not in resp.data
+
+def test_login_renders_form_and_logout_works():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    res = client.get('/login')
+    assert res.status_code == 200
+    assert b'name="username"' in res.data
+    assert b'name="password"' in res.data
+    assert b'id="theme-toggle"' in res.data
+
+    login_res = client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    assert login_res.status_code == 302
+    assert '/dashboard' in login_res.headers['Location']
+
+    logout_res = client.get('/logout')
+    assert logout_res.status_code == 302
+    assert '/login' in logout_res.headers['Location']
+
+def test_plan_requirements_crud_and_clean_ui():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    # Empty state & sidebar checks
+    dash = client.get('/dashboard')
+    assert dash.status_code == 200
+    assert b'Status Sistem & Tunnel' not in dash.data
+    assert b'Manajemen User' in dash.data
+    assert b'dark:bg-zinc-950' in dash.data
+
+    # Room CRUD
+    client.post('/rooms/create', data={'name': 'Ruang Uji', 'floor': '2', 'threshold_normal': '45', 'threshold_warning': '55', 'threshold_noisy': '65', 'threshold_peak': '85'})
+    with app.app_context():
+        r = Room.query.filter_by(name='Ruang Uji').first()
+        assert r is not None
+        rid = r.id
+
+    # Room detail switcher
+    detail = client.get(f'/rooms/{rid}')
+    assert detail.status_code == 200
+    assert b'id="room-switcher"' in detail.data
+
+    # Devices page & modal checks (no mac_address, no ingress_path)
+    devs = client.get('/devices')
+    assert devs.status_code == 200
+    assert b'name="mac_address"' not in devs.data
+    assert b'name="ingress_path"' not in devs.data
+    assert b'name="sensor_type"' in devs.data
+
+    client.post('/devices/register', data={'device_id': 'ESP32-TEST-1', 'device_name': 'Node 1', 'room_id': str(rid), 'sensor_type': 'KY-037'})
+    with app.app_context():
+        d = Device.query.filter_by(device_code='ESP32-TEST-1').first()
+        assert d is not None and d.sensor_type == 'KY-037'
+        did = d.id
+
+    client.post(f'/devices/{did}/edit', data={'device_name': 'Node Updated', 'room_id': str(rid), 'sensor_type': 'INMP441'})
+    client.post(f'/devices/{did}/delete')
+
+    # User CRUD
+    users_page = client.get('/users')
+    assert users_page.status_code == 200
+    client.post('/users/create', data={'username': 'petugas_baru', 'password': 'secret', 'role': 'petugas'})
+    with app.app_context():
+        u = User.query.filter_by(username='petugas_baru').first()
+        assert u is not None
+        uid = u.id
+    client.post(f'/users/{uid}/edit', data={'role': 'admin', 'is_active': '1'})
+    client.post(f'/users/{uid}/delete')
+    client.post(f'/rooms/{rid}/delete')
+
+def test_notifications_logs_and_latency():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    notif = client.get('/notifications')
+    assert notif.status_code == 200
+    assert b'Hushhh v0.0.1' in notif.data
+    assert b'name="message_template"' in notif.data
+
+    save_notif = client.post('/notifications', data={
+        'telegram_enabled': '1',
+        'bot_token': '123:abc',
+        'chat_id': '-1001',
+        'message_template': 'TEST {room} {db}',
+    })
+    assert save_notif.status_code == 302
+
+    logs_page = client.get('/logs')
+    assert logs_page.status_code == 200
+    assert b'UPDATE_NOTIFICATION_CONFIG' in logs_page.data
+
+def test_login_flash_isolation_and_prg_reset():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    # Non-auth flash (e.g. token) must NOT appear on /login
+    with client.session_transaction() as sess:
+        sess['_flashes'] = [('success', 'Token baru ESP32-R01: SECRET_TOKEN')]
+    login_page = client.get('/login')
+    assert b'Token baru ESP32-R01' not in login_page.data
+
+    # Failed POST /login uses PRG redirect and resets error on refresh
+    bad = client.post('/login', data={'username': 'admin', 'password': 'wrong'})
+    assert bad.status_code == 302
+    first_get = client.get('/login')
+    assert b'Username atau password tidak valid.' in first_get.data
+    refresh_get = client.get('/login')
+    assert b'Username atau password tidak valid.' not in refresh_get.data
+
+def test_logs_timezone_switch():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    resp = client.post('/logs', data={'timezone': 'WITA'}, follow_redirects=True)
+    assert resp.status_code == 200
+    assert b'Waktu (WITA)' in resp.data
+
+def test_admin_only_users_tab_and_username_edit():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        petugas = User(username='petugas1', role='petugas')
+        petugas.set_password('petugas123')
+        db.session.add_all([admin, petugas])
+        db.session.commit()
+        petugas_id = petugas.id
+
+    client = app.test_client()
+    # Petugas must not see Manajemen User tab or access /users
+    client.post('/login', data={'username': 'petugas1', 'password': 'petugas123'})
+    dash_p = client.get('/dashboard')
+    assert b'/users' not in dash_p.data
+    assert client.get('/users').status_code == 403
+    client.get('/logout')
+
+    # Admin sees /users tab and can edit username
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    dash_a = client.get('/dashboard')
+    assert b'/users' in dash_a.data
+    edit_resp = client.post(f'/users/{petugas_id}/edit', data={
+        'username': 'petugas_baru',
+        'role': 'petugas',
+        'is_active': '1',
+    }, follow_redirects=True)
+    assert edit_resp.status_code == 200
+    assert b'petugas_baru' in edit_resp.data
+
+
+def test_admin_cannot_self_downgrade_or_deactivate():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+        admin_id = admin.id
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    r1 = client.post(f'/users/{admin_id}/edit', data={
+        'username': 'admin',
+        'role': 'petugas',
+        'is_active': '1',
+    }, follow_redirects=True)
+    assert b'Tidak dapat mengubah role akun yang sedang login' in r1.data
+
+    r2 = client.post(f'/users/{admin_id}/edit', data={
+        'username': 'admin',
+        'role': 'admin',
+        'is_active': '0',
+    }, follow_redirects=True)
+    assert b'Tidak dapat menonaktifkan akun yang sedang login' in r2.data
+
+    with app.app_context():
+        a = db.session.get(User, admin_id)
+        assert a.role == 'admin'
+        assert a.is_active is True
+
+def test_audit_logs_and_device_token_and_integer_thresholds():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    # Create room with whole thresholds
+    client.post('/rooms/create', data={
+        'name': 'Ruang Tes Audit',
+        'floor': '1',
+        'threshold_normal': '48.7',
+        'threshold_warning': '58',
+        'threshold_noisy': '68',
+        'threshold_peak': '88',
+    }, follow_redirects=True)
+
+    # Register device and verify masked token + reveal attribute
+    client.post('/devices/register', data={
+        'device_id': 'ESP32-TOK-01',
+        'device_name': 'Node Token',
+        'sensor_type': 'INMP441',
+    }, follow_redirects=True)
+    dev_page = client.get('/devices')
+    assert b'data-toggle-token' in dev_page.data
+    assert b'data-token-value=' in dev_page.data
+
+    # Verify AuditLogs recorded in /logs
+    logs_page = client.get('/logs')
+    assert b'ROOM_CREATE' in logs_page.data
+    assert b'DEVICE_REGISTER' in logs_page.data
+
+    # Verify Telegram guide exists in /notifications
+    notif_page = client.get('/notifications')
+    assert b'@BotFather' in notif_page.data
+    assert b'getUpdates' in notif_page.data
+
+    with app.app_context():
+        from app.models.room import Room
+        r = Room.query.filter_by(name='Ruang Tes Audit').first()
+        assert r is not None
+        assert r.threshold_normal == 48.0

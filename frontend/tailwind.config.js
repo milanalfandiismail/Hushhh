@@ -2,7 +2,7 @@
 module.exports = {
   content: [
     "./templates/**/*.html",
-    "./static/**/*.js"
+    "./frontend/**/*.js"
   ],
   darkMode: 'class',
   theme: {
@@ -10,11 +10,11 @@ module.exports = {
       colors: {
         base: {
           light: '#f8fafc',
-          dark: '#0b0f17'
+          dark: '#09090b'
         },
         surface: {
           light: '#ffffff',
-          dark: '#151d2a'
+          dark: '#111113'
         },
         accent: {
           DEFAULT: '#1d4ed8',

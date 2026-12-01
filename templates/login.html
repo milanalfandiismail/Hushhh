@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title|default('Login Petugas') }} — Hushhh Acoustic Telemetry</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-tokens.css') }}">
+</head>
+<body class="min-h-full flex items-center justify-center p-6 bg-slate-50 dark:bg-zinc-950 font-sans">
+  <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden">
+    <div class="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+      <div>
+        <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">Hushhh Telemetry</span>
+        <h1 class="text-lg font-bold text-slate-900 dark:text-zinc-100 mt-0.5">Masuk Panel Pemantauan</h1>
+      </div>
+      <button type="button" id="theme-toggle" aria-label="Ganti Tema Tampilan"
+              class="px-3 py-1.5 text-xs text-slate-600 dark:text-zinc-300 rounded border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800">
+        <span class="dark:hidden">Dark</span>
+        <span class="hidden dark:inline">Light</span>
+      </button>
+    </div>
+
+    <div class="p-6 space-y-4">
+      {% with messages = get_flashed_messages(category_filter=['auth_error']) %}
+        {% if messages %}
+          {% for msg in messages %}
+            <div class="p-3 rounded border text-xs font-medium bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300" role="alert">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+          <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-1">Username</label>
+          <input type="text" id="username" name="username" required autofocus autocomplete="username" placeholder="admin"
+                 class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+        <div>
+          <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 mb-1">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••"
+                 class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-600">
+        </div>
+        <button type="submit"
+                class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded transition-colors">
+          Masuk ke Dashboard &rarr;
+        </button>
+      </form>
+    </div>
+
+    <div class="px-6 py-3 bg-slate-50 dark:bg-zinc-800/50 border-t border-slate-200 dark:border-zinc-800 text-[11px] font-mono text-slate-500 dark:text-zinc-400 flex justify-between">
+      <span>Perpustakaan Pusat</span>
+      <span>Session Auth + CSRF</span>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/telemetry.js') }}"></script>
+</body>
+</html>

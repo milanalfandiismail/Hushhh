@@ -1,4 +1,4 @@
-from flask import Blueprint, request, render_template, redirect, url_for, flash, jsonify
+from flask import Blueprint, request, render_template, redirect, url_for, flash, jsonify, session
 from flask_login import login_user, logout_user, login_required, current_user
 from app.models.user import User
 from app.security.ip_resolver import get_client_ip
@@ -10,7 +10,7 @@ bp = Blueprint('auth', __name__)
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('security_health.health'))
+        return redirect(url_for('web_dashboard.dashboard'))
 
     if request.method == 'POST':
         data = request.get_json(silent=True) or {}
@@ -35,9 +35,10 @@ def login():
         
         if request.is_json:
             return jsonify({'error': 'Invalid username or password'}), 401
-        flash('Username atau password tidak valid.', 'error')
+        flash('Username atau password tidak valid.', 'auth_error')
+        return redirect(url_for('auth.login', next=request.args.get('next')))
 
-    return render_template('base.html', title="Login Petugas Perpustakaan")
+    return render_template('login.html', title="Login Petugas Perpustakaan")
 
 @bp.route('/logout', methods=['GET', 'POST'])
 @login_required
@@ -50,5 +51,6 @@ def logout():
     )
     db.session.add(log)
     db.session.commit()
+    session.pop('_flashes', None)
     logout_user()
     return redirect(url_for('auth.login'))

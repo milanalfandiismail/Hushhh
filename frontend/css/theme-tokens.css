@@ -1,0 +1,70 @@
+/**
+ * Hushhh Anti-Slop Design Tokens
+ * Institutional Swiss Clarity | Dial: Energy 1, Rhythm 2, Motion 1
+ * Zero decorative emojis, zero floating neon glow.
+ */
+:root {
+  --color-bg-base: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-muted: #f1f5f9;
+  --color-border-subtle: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #71717a;
+  --color-accent-primary: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-subtle: #eff6ff;
+
+  /* Semantic Acoustic Status (WCAG AA Compliant) */
+  --status-tenang-text: #166534;
+  --status-tenang-bg: #dcfce7;
+  --status-tenang-border: #86efac;
+
+  --status-normal-text: #1e40af;
+  --status-normal-bg: #dbeafe;
+  --status-normal-border: #93c5fd;
+
+  --status-waspada-text: #9a3412;
+  --status-waspada-bg: #ffedd5;
+  --status-waspada-border: #fdba74;
+
+  --status-ribut-text: #991b1b;
+  --status-ribut-bg: #fee2e2;
+  --status-ribut-border: #fca5a5;
+
+  /* Radii: Restrained, non-pill */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+.dark {
+  --color-bg-base: #09090b;
+  --color-bg-surface: #111113;
+  --color-bg-muted: #18181b;
+  --color-border-subtle: #27272a;
+  --color-border-strong: #3f3f46;
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #64748b;
+  --color-accent-primary: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-subtle: #18181b;
+
+  --status-tenang-text: #86efac;
+  --status-tenang-bg: #14532d;
+  --status-tenang-border: #166534;
+
+  --status-normal-text: #93c5fd;
+  --status-normal-bg: #1e3a8a;
+  --status-normal-border: #1d4ed8;
+
+  --status-waspada-text: #fdba74;
+  --status-waspada-bg: #7c2d12;
+  --status-waspada-border: #9a3412;
+
+  --status-ribut-text: #fca5a5;
+  --status-ribut-bg: #7f1d1d;
+  --status-ribut-border: #991b1b;
+}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-zinc-100">Log Aktivitas Ringkas</h1>
+      <p class="text-sm text-slate-500 dark:text-zinc-400">Disimpan dalam UTC di database, ditampilkan sesuai zona waktu pilihan</p>
+    </div>
+
+    <form method="POST" action="/logs" class="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg px-3 py-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="timezone" class="text-xs font-semibold text-slate-600 dark:text-zinc-300">Zona Waktu:</label>
+      <select id="timezone" name="timezone" class="px-2 py-1 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+        {% for tz in tz_options %}
+          <option value="{{ tz }}" {{ 'selected' if tz == current_tz else '' }}>{{ tz }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="px-3 py-1 text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white rounded">Terapkan</button>
+    </form>
+  </div>
+
+  <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 dark:bg-zinc-950 text-slate-500 dark:text-zinc-400 uppercase">
+          <tr>
+            <th class="p-3">Waktu ({{ current_tz }})</th>
+            <th class="p-3">User</th>
+            <th class="p-3">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+          {% for log in logs %}
+            <tr>
+              <td class="p-3 font-mono text-slate-600 dark:text-zinc-400">{{ log.time_str }}</td>
+              <td class="p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ log.username }}</td>
+              <td class="p-3 font-mono font-bold text-blue-700 dark:text-blue-400">{{ log.action }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="p-6 text-center text-slate-400 dark:text-zinc-500">Belum ada log aktivitas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
