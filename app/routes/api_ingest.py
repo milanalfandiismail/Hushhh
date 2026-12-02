@@ -35,15 +35,16 @@ def ingest(device):
     eval_result = None
 
     for item in items:
-        dev_code = item.get('device_id')
-        room_id = item.get('room_id')
+        # Ambil device_id & room_id dari pemilik Bearer Token jika tidak dikirim ESP32
+        dev_code = item.get('device_id') or device.device_code
+        room_id = item.get('room_id') if item.get('room_id') is not None else device.room_id
         ts = item.get('timestamp')
         seq = item.get('seq_number')
         nonce = item.get('nonce')
         db_avg = item.get('db_avg')
         db_peak = item.get('db_peak', db_avg)
 
-        if not all([dev_code, room_id, ts is not None, seq is not None, nonce, db_avg is not None]):
+        if not all([room_id, ts is not None, seq is not None, nonce, db_avg is not None]):
             continue
 
         if dev_code != device.device_code:
@@ -86,10 +87,13 @@ def ingest(device):
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
 
+    room_obj = device.room
     return jsonify({
         'status': 'success',
         'saved_readings': saved_count,
-        'room_status': eval_result.get('status') if eval_result else None
+        'room_status': eval_result.get('status') if eval_result else None,
+        'actuator_mode': device.actuator_mode or 'AUTO',
+        'warning_db': room_obj.threshold_warning if room_obj else 60.0
     }), 201
 
 @bp.route('/devices/heartbeat', methods=['POST'])
@@ -102,4 +106,4 @@ def heartbeat(device):
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
-    return jsonify({'status': 'alive', 'device_code': device.device_code}), 200
+    return jsonify({'status': 'alive', 'device_code': device.device_code, 'actuator_mode': device.actuator_mode or 'AUTO'}), 200

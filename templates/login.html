@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ title|default('Login Petugas') }} — Hushhh Acoustic Telemetry</title>
+  <title>{{ title|default('Login Petugas') }} — Hushhh</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-tokens.css') }}">
 </head>
@@ -11,8 +11,7 @@
   <div class="w-full max-w-md bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg shadow-sm overflow-hidden">
     <div class="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
       <div>
-        <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">Hushhh Telemetry</span>
-        <h1 class="text-lg font-bold text-slate-900 dark:text-zinc-100 mt-0.5">Masuk Panel Pemantauan</h1>
+        <span class="font-mono text-sm font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">Hushhh</span>
       </div>
       <button type="button" id="theme-toggle" aria-label="Ganti Tema Tampilan"
               class="px-3 py-1.5 text-xs text-slate-600 dark:text-zinc-300 rounded border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800">
@@ -49,11 +48,6 @@
           Masuk ke Dashboard &rarr;
         </button>
       </form>
-    </div>
-
-    <div class="px-6 py-3 bg-slate-50 dark:bg-zinc-800/50 border-t border-slate-200 dark:border-zinc-800 text-[11px] font-mono text-slate-500 dark:text-zinc-400 flex justify-between">
-      <span>Perpustakaan Pusat</span>
-      <span>Session Auth + CSRF</span>
     </div>
   </div>
   <script src="{{ url_for('static', filename='js/telemetry.js') }}"></script>

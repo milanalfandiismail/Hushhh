@@ -339,3 +339,44 @@ def test_audit_logs_and_device_token_and_integer_thresholds():
         r = Room.query.filter_by(name='Ruang Tes Audit').first()
         assert r is not None
         assert r.threshold_normal == 48.0
+
+
+def test_ingest_optional_ids_and_remote_actuator_control():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin_act', role='ADMIN')
+        admin.set_password('secret123')
+        room = Room(name='Ruang Aktuator', floor=1)
+        db.session.add_all([admin, room])
+        db.session.commit()
+
+        dev = Device(device_code='ESP32-ACT1', name='Node KY', room_id=room.id, sensor_type='KY-037_DUAL')
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+        dev_id = dev.id
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin_act', 'password': 'secret123'})
+
+    res = client.post(f'/devices/{dev_id}/actuator', data={'mode': 'ON'}, follow_redirects=True)
+    assert res.status_code == 200
+    assert b'Mode LED ESP32-ACT1 diubah ke ON' in res.data
+
+    ingest_res = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={
+            'timestamp': int(__import__('time').time()),
+            'seq_number': 901,
+            'nonce': 'n-opt-901',
+            'db_avg': 52.0,
+            'db_peak': 58.0,
+        },
+    )
+    assert ingest_res.status_code == 201
+    data = ingest_res.get_json()
+    assert data['actuator_mode'] == 'ON'
+    assert data['warning_db'] is not None

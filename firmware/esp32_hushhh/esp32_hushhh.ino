@@ -1,258 +1,159 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
-#include <WiFiClientSecure.h>
-#include <WebServer.h>
-#include <Preferences.h>
-#include <driver/i2s.h>
 #include <math.h>
 
+// Muat config.h jika sudah dibuat, jika belum pakai config.example.h
 #if __has_include("config.h")
   #include "config.h"
 #else
   #include "config.example.h"
 #endif
 
-Preferences prefs;
-WebServer portal(80);
-
-struct NodeConfig {
-  String wifiSsid;
-  String wifiPass;
-  String serverUrl;
-  String deviceId;
-  int roomId;
-  String token;
-  int sensorI2S;
-  float dbOffset;
-};
-
-NodeConfig cfg;
+// Variabel status sinkronisasi waktu, urutan paket, dan kendali LED dari server
 uint32_t seqNum = 1;
 int64_t timeOffsetSec = 0;
 bool timeSynced = false;
-unsigned long lastSampleMs = 0;
+unsigned long lastPollMs = 0;
+String actuatorMode = "AUTO";  // AUTO | ON | OFF (diatur dari halaman /devices)
+float warningDb = 60.0f;       // Ambang batas dinamis dari server
 
+// Membuat nonce acak untuk mencegah replay attack pada endpoint /api/v1/ingest
 String makeNonce() {
   return String((uint32_t)esp_random(), HEX) + String(millis(), HEX);
 }
 
-void loadConfig() {
-  prefs.begin("hushhh", true);
-  cfg.wifiSsid  = prefs.getString("ssid", DEFAULT_WIFI_SSID);
-  cfg.wifiPass  = prefs.getString("pass", DEFAULT_WIFI_PASS);
-  cfg.serverUrl = prefs.getString("url", DEFAULT_SERVER_URL);
-  cfg.deviceId  = prefs.getString("dev_id", DEFAULT_DEVICE_ID);
-  cfg.roomId    = prefs.getInt("room_id", DEFAULT_ROOM_ID);
-  cfg.token     = prefs.getString("token", DEFAULT_DEVICE_TOKEN);
-  cfg.sensorI2S = prefs.getInt("i2s", DEFAULT_SENSOR_I2S);
-  cfg.dbOffset  = prefs.getFloat("offset", DEFAULT_DB_OFFSET);
-  prefs.end();
-}
+// Membaca 2 sensor suara analog KY-037 (Zona 1 & Zona 2) lalu menghitung dB rata-rata & puncak
+void readDualKy037(float &db1, float &db2, float &dbAvg, float &dbPeak) {
+  const int N = 128;
+  int raw1[N], raw2[N];
+  double mean1 = 0, mean2 = 0;
 
-void saveConfig() {
-  prefs.begin("hushhh", false);
-  prefs.putString("ssid", cfg.wifiSsid);
-  prefs.putString("pass", cfg.wifiPass);
-  prefs.putString("url", cfg.serverUrl);
-  prefs.putString("dev_id", cfg.deviceId);
-  prefs.putInt("room_id", cfg.roomId);
-  prefs.putString("token", cfg.token);
-  prefs.putInt("i2s", cfg.sensorI2S);
-  prefs.putFloat("offset", cfg.dbOffset);
-  prefs.end();
-}
-
-void startSetupPortal() {
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP("Hushhh-Setup");
-  Serial.println("[PORTAL] AP aktif: Hushhh-Setup -> http://192.168.4.1");
-
-  portal.on("/", HTTP_GET, []() {
-    String html = "<!doctype html><html><body style='font-family:sans-serif;max-width:420px;margin:24px auto;background:#09090b;color:#f4f4f5;padding:16px'>"
-      "<h2>Hushhh ESP32 Setup</h2><form method='POST' action='/save'>"
-      "WiFi SSID:<br><input name='ssid' value='" + cfg.wifiSsid + "' style='width:100%;margin:4px 0 10px'><br>"
-      "WiFi Pass:<br><input name='pass' type='password' value='" + cfg.wifiPass + "' style='width:100%;margin:4px 0 10px'><br>"
-      "Server URL:<br><input name='url' value='" + cfg.serverUrl + "' style='width:100%;margin:4px 0 10px'><br>"
-      "Device ID:<br><input name='dev_id' value='" + cfg.deviceId + "' style='width:100%;margin:4px 0 10px'><br>"
-      "Room ID:<br><input name='room_id' type='number' value='" + String(cfg.roomId) + "' style='width:100%;margin:4px 0 10px'><br>"
-      "Bearer Token:<br><input name='token' value='" + cfg.token + "' style='width:100%;margin:4px 0 10px'><br>"
-      "Sensor (1=INMP441, 0=Analog):<br><input name='i2s' type='number' value='" + String(cfg.sensorI2S) + "' style='width:100%;margin:4px 0 10px'><br>"
-      "dB Offset:<br><input name='offset' value='" + String(cfg.dbOffset, 1) + "' style='width:100%;margin:4px 0 14px'><br>"
-      "<button type='submit' style='padding:10px 16px;background:#1d4ed8;color:#fff;border:0;border-radius:4px'>Simpan & Restart</button>"
-      "</form></body></html>";
-    portal.send(200, "text/html", html);
-  });
-
-  portal.on("/save", HTTP_POST, []() {
-    if (portal.hasArg("ssid")) cfg.wifiSsid = portal.arg("ssid");
-    if (portal.hasArg("pass")) cfg.wifiPass = portal.arg("pass");
-    if (portal.hasArg("url"))  cfg.serverUrl = portal.arg("url");
-    if (portal.hasArg("dev_id")) cfg.deviceId = portal.arg("dev_id");
-    if (portal.hasArg("room_id")) cfg.roomId = portal.arg("room_id").toInt();
-    if (portal.hasArg("token")) cfg.token = portal.arg("token");
-    if (portal.hasArg("i2s")) cfg.sensorI2S = portal.arg("i2s").toInt();
-    if (portal.hasArg("offset")) cfg.dbOffset = portal.arg("offset").toFloat();
-    cfg.serverUrl.trim();
-    if (cfg.serverUrl.endsWith("/")) cfg.serverUrl.remove(cfg.serverUrl.length() - 1);
-    saveConfig();
-    portal.send(200, "text/plain", "Konfigurasi disimpan. ESP32 restart...");
-    delay(1000);
-    ESP.restart();
-  });
-
-  portal.begin();
-  while (true) {
-    portal.handleClient();
-    delay(10);
+  // Ambil N sampel ADC dari kedua pin sensor suara
+  for (int i = 0; i < N; i++) {
+    raw1[i] = analogRead(MIC1_PIN);
+    raw2[i] = analogRead(MIC2_PIN);
+    mean1 += raw1[i];
+    mean2 += raw2[i];
+    delayMicroseconds(100);
   }
-}
+  mean1 /= N;
+  mean2 /= N;
 
-void initSensor() {
-  if (cfg.sensorI2S == 1) {
-    i2s_config_t i2s_cfg = {
-      .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
-      .sample_rate = 16000,
-      .bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT,
-      .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
-      .communication_format = I2S_COMM_FORMAT_STAND_I2S,
-      .intr_alloc_flags = ESP_INTR_FLAG_LEVEL1,
-      .dma_buf_count = 4,
-      .dma_buf_len = 256,
-      .use_apll = false
-    };
-    i2s_pin_config_t pin_cfg = {
-      .bck_io_num = I2S_SCK_PIN,
-      .ws_io_num = I2S_WS_PIN,
-      .data_out_num = I2S_PIN_NO_CHANGE,
-      .data_in_num = I2S_SD_PIN
-    };
-    i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
-    i2s_set_pin(I2S_NUM_0, &pin_cfg);
-  } else {
-    analogReadResolution(12);
-  }
-}
-
-void measureDb(float &dbAvg, float &dbPeak) {
-  const int N = 256;
-  double sumSq = 0.0;
-  double maxAmp = 1e-6;
-
-  if (cfg.sensorI2S == 1) {
-    int32_t samples[N];
-    size_t bytesRead = 0;
-    i2s_read(I2S_NUM_0, samples, sizeof(samples), &bytesRead, portMAX_DELAY);
-    int count = bytesRead / sizeof(int32_t);
-    for (int i = 0; i < count; i++) {
-      double norm = (double)(samples[i] >> 8) / 8388608.0;
-      sumSq += norm * norm;
-      double a = fabs(norm);
-      if (a > maxAmp) maxAmp = a;
-    }
-    double rms = sqrt(sumSq / (count > 0 ? count : 1));
-    dbAvg = (float)(20.0 * log10(rms + 1e-6) + cfg.dbOffset);
-    dbPeak = (float)(20.0 * log10(maxAmp + 1e-6) + cfg.dbOffset);
-  } else {
-    double mean = 0;
-    int raw[N];
-    for (int i = 0; i < N; i++) { raw[i] = analogRead(ANALOG_MIC_PIN); mean += raw[i]; delayMicroseconds(100); }
-    mean /= N;
-    for (int i = 0; i < N; i++) {
-      double norm = (raw[i] - mean) / 2048.0;
-      sumSq += norm * norm;
-      double a = fabs(norm);
-      if (a > maxAmp) maxAmp = a;
-    }
-    double rms = sqrt(sumSq / N);
-    dbAvg = (float)(20.0 * log10(rms + 1e-6) + cfg.dbOffset);
-    dbPeak = (float)(20.0 * log10(maxAmp + 1e-6) + cfg.dbOffset);
+  // Hitung RMS (akar kuadrat rata-rata simpangan) dan amplitudo puncak masing-masing sensor
+  double sumSq1 = 0, sumSq2 = 0, maxAmp = 1e-6;
+  for (int i = 0; i < N; i++) {
+    double n1 = (raw1[i] - mean1) / 2048.0;
+    double n2 = (raw2[i] - mean2) / 2048.0;
+    sumSq1 += n1 * n1;
+    sumSq2 += n2 * n2;
+    maxAmp = max(maxAmp, max(fabs(n1), fabs(n2)));
   }
 
-  dbAvg = constrain(dbAvg, 30.0f, 120.0f);
-  dbPeak = constrain(max(dbPeak, dbAvg), dbAvg, 130.0f);
+  db1 = constrain((float)(20.0 * log10(sqrt(sumSq1 / N) + 1e-6) + DB_OFFSET), 30.0f, 120.0f);
+  db2 = constrain((float)(20.0 * log10(sqrt(sumSq2 / N) + 1e-6) + DB_OFFSET), 30.0f, 120.0f);
+  dbAvg = constrain((db1 + db2) * 0.5f, 30.0f, 120.0f);
+
+  float peakCand = (float)(20.0 * log10(maxAmp + 1e-6) + DB_OFFSET);
+  dbPeak = constrain(max(peakCand, max(db1, db2)), dbAvg, 130.0f);
 }
 
+// Sinkronisasi waktu UTC offline dari endpoint /api/v1/time (tanpa perlu internet NTP)
 bool syncServerTime() {
   HTTPClient http;
-  String url = cfg.serverUrl + "/api/v1/time";
-  http.begin(url);
+  http.begin(String(SERVER_URL) + "/api/v1/time");
   int code = http.GET();
   if (code == 200) {
     String body = http.getString();
     int idx = body.indexOf("server_time_utc");
     if (idx >= 0) {
-      int colon = body.indexOf(':', idx);
-      int64_t srv = body.substring(colon + 1).toInt();
+      int64_t srv = body.substring(body.indexOf(':', idx) + 1).toInt();
       if (srv > 1700000000) {
         timeOffsetSec = srv - (int64_t)(millis() / 1000);
         timeSynced = true;
-        http.end();
-        return true;
       }
     }
   }
   http.end();
-  return false;
+  return timeSynced;
 }
 
-void sendTelemetry(float dbAvg, float dbPeak) {
+// Mengambil mode LED (AUTO/ON/OFF) & ambang batas warning_db dari respons JSON server
+void parseServerControl(const String &body) {
+  if (body.indexOf("\"ON\"") >= 0) actuatorMode = "ON";
+  else if (body.indexOf("\"OFF\"") >= 0) actuatorMode = "OFF";
+  else if (body.indexOf("\"AUTO\"") >= 0) actuatorMode = "AUTO";
+
+  int wIdx = body.indexOf("warning_db");
+  if (wIdx >= 0) {
+    float parsed = body.substring(body.indexOf(':', wIdx) + 1).toFloat();
+    if (parsed >= 30.0f && parsed <= 120.0f) warningDb = parsed;
+  }
+}
+
+// Logika otomatis & kendali jarak jauh untuk menyalakan/mematikan aktuator LED indikator
+void updateLedActuator(float dbAvg) {
+  bool ledOn = false;
+  if (actuatorMode == "ON") ledOn = true;
+  else if (actuatorMode == "OFF") ledOn = false;
+  else ledOn = (dbAvg >= warningDb);
+
+  digitalWrite(LED_ACTUATOR_PIN, ledOn ? HIGH : LOW);
+}
+
+// Mengirim data 2 sensor ke server & menerima perintah kendali terbaru
+void sendTelemetry(float db1, float db2, float dbAvg, float dbPeak) {
   if (!timeSynced && !syncServerTime()) return;
   int64_t ts = timeOffsetSec + (int64_t)(millis() / 1000);
 
+  // device_id & room_id otomatis dikenali server dari Authorization Bearer Token
   String json = "{"
-    "\"device_id\":\"" + cfg.deviceId + "\","
-    "\"room_id\":" + String(cfg.roomId) + ","
     "\"timestamp\":" + String((long)ts) + ","
     "\"seq_number\":" + String(seqNum++) + ","
     "\"nonce\":\"" + makeNonce() + "\","
+    "\"db_sensor1\":" + String(db1, 1) + ","
+    "\"db_sensor2\":" + String(db2, 1) + ","
     "\"db_avg\":" + String(dbAvg, 1) + ","
     "\"db_peak\":" + String(dbPeak, 1) +
     "}";
 
   HTTPClient http;
-  http.begin(cfg.serverUrl + "/api/v1/ingest");
+  http.begin(String(SERVER_URL) + "/api/v1/ingest");
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("Authorization", "Bearer " + cfg.token);
+  http.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
   int code = http.POST(json);
-  Serial.printf("[INGEST] code=%d dB=%.1f/%.1f\n", code, dbAvg, dbPeak);
+  if (code == 200 || code == 201) {
+    parseServerControl(http.getString());
+  }
+  Serial.printf("[POLL] code=%d S1=%.1f S2=%.1f Avg=%.1f Mode=%s Thr=%.0f\n",
+                code, db1, db2, dbAvg, actuatorMode.c_str(), warningDb);
   http.end();
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(0, INPUT_PULLUP);
-  loadConfig();
+  analogReadResolution(12);
+  pinMode(LED_ACTUATOR_PIN, OUTPUT);
+  digitalWrite(LED_ACTUATOR_PIN, LOW);
 
-  // Tahan tombol BOOT (GPIO 0) saat menyala atau jika token kosong -> masuk Portal Setup
-  delay(400);
-  if (digitalRead(0) == LOW || cfg.token.length() < 16 || cfg.wifiSsid.length() == 0) {
-    startSetupPortal();
-  }
-
+  // Hubungkan ESP32 ke jaringan WiFi sesuai config.h
   WiFi.mode(WIFI_STA);
-  WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
-  Serial.print("[WIFI] Menghubungkan");
-  unsigned long t0 = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) {
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
-  Serial.println();
-  if (WiFi.status() != WL_CONNECTED) startSetupPortal();
+  Serial.println("\n[WIFI] Terhubung");
 
-  initSensor();
   syncServerTime();
 }
 
 void loop() {
-  if (digitalRead(0) == LOW) {
-    delay(2500);
-    if (digitalRead(0) == LOW) startSetupPortal();
-  }
-  if (WiFi.status() == WL_CONNECTED && millis() - lastSampleMs >= SAMPLE_INTERVAL_MS) {
-    lastSampleMs = millis();
-    float dbAvg = 40.0f, dbPeak = 42.0f;
-    measureDb(dbAvg, dbPeak);
-    sendTelemetry(dbAvg, dbPeak);
+  // Polling teratur setiap POLL_INTERVAL_MS (default 1000 ms / 1 detik)
+  if (WiFi.status() == WL_CONNECTED && millis() - lastPollMs >= POLL_INTERVAL_MS) {
+    lastPollMs = millis();
+    float db1 = 40.0f, db2 = 40.0f, dbAvg = 40.0f, dbPeak = 42.0f;
+    readDualKy037(db1, db2, dbAvg, dbPeak);
+    sendTelemetry(db1, db2, dbAvg, dbPeak);
+    updateLedActuator(dbAvg);
   }
 }

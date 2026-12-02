@@ -211,6 +211,20 @@ def edit_device_web(device_id):
     return redirect(url_for('web_dashboard.devices'))
 
 
+
+@bp.route('/devices/<int:device_id>/actuator', methods=['POST'])
+@login_required
+def set_device_actuator_web(device_id):
+    """Kendali jarak jauh mode LED indikator ESP32 (AUTO / ON / OFF)."""
+    dev = db.session.get(Device, device_id)
+    mode = (request.form.get('mode') or '').strip().upper()
+    if dev and mode in ('AUTO', 'ON', 'OFF'):
+        dev.actuator_mode = mode
+        _audit('DEVICE_ACTUATOR_SET', f'Set LED {dev.device_code} ke {mode}')
+        db.session.commit()
+        flash(f'Mode LED {dev.device_code} diubah ke {mode}.', 'success')
+    return redirect(request.referrer or url_for('web_dashboard.devices'))
+
 @bp.route('/devices/<int:device_id>/delete', methods=['POST'])
 @login_required
 def delete_device_web(device_id):

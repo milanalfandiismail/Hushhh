@@ -12,7 +12,8 @@ class Device(db.Model):
     mac_address = db.Column(db.String(32), nullable=True)
     sensor_type = db.Column(db.String(32), default='INMP441_I2S', nullable=False)
     room_id = db.Column(db.Integer, db.ForeignKey('rooms.id'), nullable=True)
-    status = db.Column(db.String(16), default='OFFLINE', nullable=False)  # 'ONLINE', 'OFFLINE', 'ANOMALY'
+    status = db.Column(db.String(16), default='OFFLINE', nullable=False)
+    actuator_mode = db.Column(db.String(8), default='AUTO', nullable=False)  # 'ONLINE', 'OFFLINE', 'ANOMALY'
     last_seen = db.Column(db.DateTime, nullable=True)
     last_latency_ms = db.Column(db.Integer, nullable=True)
     firmware_version = db.Column(db.String(16), default='1.0.0', nullable=False)
