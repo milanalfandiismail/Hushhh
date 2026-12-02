@@ -380,3 +380,103 @@ def test_ingest_optional_ids_and_remote_actuator_control():
     data = ingest_res.get_json()
     assert data['actuator_mode'] == 'ON'
     assert data['warning_db'] is not None
+
+def test_raw_samples_ingest_server_db_and_led_on():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin_raw', role='ADMIN')
+        admin.set_password('secret123')
+        r = Room(name='Ruang Raw', floor=1, threshold_warning=55.0)
+        db.session.add_all([admin, r])
+        db.session.commit()
+
+        dev = Device(device_code='ESP32-RAW1', name='Node Raw', room_id=r.id, sensor_type='KY-037_DUAL', actuator_mode='AUTO', db_offset=95.0)
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+        dev_id = dev.id
+
+    client = app.test_client()
+    t_res = client.get('/api/v1/time')
+    srv_ts = t_res.get_json()['server_time_utc']
+
+    # Out-of-range ADC sample (>4095) must be rejected (saved=0)
+    bad = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'raw-bad-1', 'samples1': [2048, 5000], 'samples2': [2048, 2048]},
+    )
+    assert bad.status_code == 201
+    assert bad.get_json()['saved_readings'] == 0
+
+    # Loud raw samples -> server computes dB >= threshold_warning -> led_on=True
+    loud1 = [2048 + (900 if i % 2 == 0 else -900) for i in range(64)]
+    loud2 = [2048 + (850 if i % 2 == 0 else -850) for i in range(64)]
+    ok = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'timestamp': srv_ts, 'seq_number': 2, 'nonce': 'raw-ok-1', 'samples1': loud1, 'samples2': loud2},
+    )
+    assert ok.status_code == 201
+    data = ok.get_json()
+    assert data['saved_readings'] == 1
+    assert data['led_on'] is True
+
+    # Update db_offset via web UI
+    client.post('/login', data={'username': 'admin_raw', 'password': 'secret123'})
+    off_res = client.post(f'/devices/{dev_id}/offset', data={'db_offset': '88.5'}, follow_redirects=True)
+    assert off_res.status_code == 200
+    with app.app_context():
+        assert db.session.get(Device, dev_id).db_offset == 88.5
+
+
+def test_dynamic_channels_ingest_1_and_3_pins():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        r = Room(name='Ruang Dinamis', floor=2, threshold_warning=55.0)
+        db.session.add(r)
+        db.session.commit()
+
+        dev = Device(device_code='ESP32-DYN1', name='Node Dyn', room_id=r.id, sensor_type='KY-037_3CH', actuator_mode='AUTO', db_offset=95.0)
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+
+    client = app.test_client()
+    srv_ts = client.get('/api/v1/time').get_json()['server_time_utc']
+
+    # 0 channels -> rejected (saved_readings == 0)
+    empty = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'dyn-0', 'channels': []},
+    )
+    assert empty.status_code == 201
+    assert empty.get_json()['saved_readings'] == 0
+
+    # 1 pin channel -> accepted
+    ch1 = [2048 + (900 if i % 2 == 0 else -900) for i in range(64)]
+    one = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'timestamp': srv_ts, 'seq_number': 2, 'nonce': 'dyn-1', 'channels': [ch1]},
+    )
+    assert one.status_code == 201
+    assert one.get_json()['saved_readings'] == 1
+    assert one.get_json()['led_on'] is True
+
+    # 3 pin channels -> accepted
+    ch2 = [2048 + (800 if i % 2 == 0 else -800) for i in range(64)]
+    ch3 = [2048 + (750 if i % 2 == 0 else -750) for i in range(64)]
+    three = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'timestamp': srv_ts, 'seq_number': 3, 'nonce': 'dyn-3', 'channels': [ch1, ch2, ch3]},
+    )
+    assert three.status_code == 201
+    assert three.get_json()['saved_readings'] == 1
+    assert three.get_json()['led_on'] is True

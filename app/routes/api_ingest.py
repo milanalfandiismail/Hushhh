@@ -1,3 +1,4 @@
+import math
 import time
 from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, current_app
@@ -11,6 +12,38 @@ from app.models.room import Room
 from app.models.alert import AlertEvent
 from app.services.classifier import RuleBasedClassifier
 from app.services.telegram import TelegramNotifier
+
+def _channels_to_db(channels, db_offset: float):
+    """Hitung dB rata-rata & puncak dari N channel ADC mentah (1..8 pin, 0..4095) di server."""
+    if not isinstance(channels, list) or not (1 <= len(channels) <= 8):
+        return None
+    parsed = []
+    for ch in channels:
+        if not isinstance(ch, list) or not (1 <= len(ch) <= 512):
+            return None
+        try:
+            vals = [float(x) for x in ch]
+        except (TypeError, ValueError):
+            return None
+        if any(x < 0.0 or x > 4095.0 for x in vals):
+            return None
+        parsed.append(vals)
+
+    def calc(arr):
+        mean = sum(arr) / len(arr)
+        norm = [(v - mean) / 2048.0 for v in arr]
+        rms = math.sqrt(sum(n * n for n in norm) / len(norm))
+        peak_amp = max(abs(n) for n in norm)
+        db_val = max(30.0, min(120.0, 20.0 * math.log10(rms + 1e-6) + db_offset))
+        return db_val, peak_amp
+
+    results = [calc(arr) for arr in parsed]
+    dbs = [r[0] for r in results]
+    peaks = [r[1] for r in results]
+    db_avg = round(max(30.0, min(120.0, sum(dbs) / len(dbs))), 1)
+    peak_cand = 20.0 * math.log10(max(max(peaks), 1e-6)) + db_offset
+    db_peak = round(max(db_avg, min(130.0, max(peak_cand, max(dbs)))), 1)
+    return db_avg, db_peak
 
 bp = Blueprint('api_ingest', __name__)
 
@@ -33,6 +66,7 @@ def ingest(device):
     saved_count = 0
     ingress = 'TUNNEL' if is_tunnel_ingress() else 'LAN'
     eval_result = None
+    last_db_avg = None
 
     for item in items:
         # Ambil device_id & room_id dari pemilik Bearer Token jika tidak dikirim ESP32
@@ -41,10 +75,25 @@ def ingest(device):
         ts = item.get('timestamp')
         seq = item.get('seq_number')
         nonce = item.get('nonce')
-        db_avg = item.get('db_avg')
-        db_peak = item.get('db_peak', db_avg)
+        offset = float(getattr(device, 'db_offset', 95.0) or 95.0)
+        if 'channels' in item:
+            conv = _channels_to_db(item.get('channels'), offset)
+            if not conv:
+                continue
+            db_avg, db_peak = conv
+        elif 'samples1' in item or 'samples2' in item:
+            legacy_channels = [item[k] for k in ('samples1', 'samples2') if k in item]
+            conv = _channels_to_db(legacy_channels, offset)
+            if not conv:
+                continue
+            db_avg, db_peak = conv
+        else:
+            db_avg = item.get('db_avg')
+            db_peak = item.get('db_peak', db_avg)
+            if db_avg is None:
+                continue
 
-        if not all([room_id, ts is not None, seq is not None, nonce, db_avg is not None]):
+        if not all([room_id, ts is not None, seq is not None, nonce]):
             continue
 
         if dev_code != device.device_code:
@@ -70,6 +119,7 @@ def ingest(device):
         saved_count += 1
 
         # Run Classifier on Room
+        last_db_avg = float(db_avg)
         room = db.session.get(Room, int(room_id))
         if room:
             eval_result = RuleBasedClassifier.evaluate(room, float(db_avg), float(db_peak))
@@ -88,12 +138,21 @@ def ingest(device):
     db.session.commit()
 
     room_obj = device.room
+    warn_db = float(room_obj.threshold_warning) if room_obj else 60.0
+    mode = device.actuator_mode or 'AUTO'
+    if mode == 'ON':
+        led_on = True
+    elif mode == 'OFF':
+        led_on = False
+    else:
+        led_on = bool(last_db_avg is not None and last_db_avg >= warn_db)
     return jsonify({
         'status': 'success',
         'saved_readings': saved_count,
         'room_status': eval_result.get('status') if eval_result else None,
-        'actuator_mode': device.actuator_mode or 'AUTO',
-        'warning_db': room_obj.threshold_warning if room_obj else 60.0
+        'actuator_mode': mode,
+        'led_on': led_on,
+        'warning_db': warn_db
     }), 201
 
 @bp.route('/devices/heartbeat', methods=['POST'])
@@ -106,4 +165,5 @@ def heartbeat(device):
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
-    return jsonify({'status': 'alive', 'device_code': device.device_code, 'actuator_mode': device.actuator_mode or 'AUTO'}), 200
+    mode = device.actuator_mode or 'AUTO'
+    return jsonify({'status': 'alive', 'device_code': device.device_code, 'actuator_mode': mode, 'led_on': mode == 'ON'}), 200

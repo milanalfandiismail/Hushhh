@@ -1,11 +1,10 @@
-# Firmware ESP32 Hushhh (2x KY-037 + LED Indikator)
+# Firmware ESP32 Hushhh (2x KY-037 + 1x LED Indikator, 100% Server-Centric)
 
-## Cara Pakai Cepat
+Firmware ringkas untuk **ESP32**:
+- **ESP32 (Thin Client):** hanya membaca sampel ADC mentah `0..4095` dari **2x KY-037** (`GPIO34` & `GPIO35`) dan menyalakan/mematikan **1x LED Indikator** (`GPIO2`) sesuai perintah `led_on` dari server.
+- **Server Flask:** mengerjakan seluruh validasi, konversi dB (`Offset dB` per device di `/devices`), rata-rata, `Leq 30s`, Telegram alert, dan keputusan `AUTO` / `ON` / `OFF`.
+
+## Langkah Cepat
 1. Salin `config.example.h` menjadi `config.h`.
-2. Isi `WIFI_SSID`, `WIFI_PASS`, `SERVER_URL`, dan `DEVICE_TOKEN` (salin dari halaman `/devices` -> ikon mata). Tidak perlu mengisi `device_id` atau `room_id` karena server otomatis mengenalinya dari token.
-3. Upload `esp32_hushhh.ino` ke ESP32.
-
-## Pinout Default (Bisa Diganti di `config.h`)
-- **Sensor KY-037 #1:** `A0 -> GPIO34`, `VCC -> 3.3V`, `GND -> GND`
-- **Sensor KY-037 #2:** `A0 -> GPIO35`, `VCC -> 3.3V`, `GND -> GND`
-- **Aktuator LED Indikator:** `GPIO2` (LED bawaan ESP32, atau ganti `LED_ACTUATOR_PIN` ke pin output lain)
+2. Isi `WIFI_SSID`, `WIFI_PASS`, `SERVER_URL`, dan `DEVICE_TOKEN` (salin dari halaman `/devices`).
+3. Buka `esp32_hushhh.ino` di Arduino IDE, pilih board **ESP32 Dev Module**, lalu **Upload**.

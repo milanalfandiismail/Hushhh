@@ -212,6 +212,21 @@ def edit_device_web(device_id):
 
 
 
+@bp.route('/devices/<int:device_id>/offset', methods=['POST'])
+@login_required
+def set_device_offset_web(device_id):
+    dev = db.session.get(Device, device_id)
+    if dev:
+        try:
+            val = round(max(50.0, min(130.0, float(request.form.get('db_offset', 95.0)))), 1)
+            dev.db_offset = val
+            _audit('DEVICE_OFFSET_SET', f"{dev.device_code} offset_db={val}")
+            db.session.commit()
+            flash(f'Offset dB {dev.device_code} diatur ke {val}', 'success')
+        except (TypeError, ValueError):
+            flash('Offset dB tidak valid', 'error')
+    return redirect(url_for('web_dashboard.devices'))
+
 @bp.route('/devices/<int:device_id>/actuator', methods=['POST'])
 @login_required
 def set_device_actuator_web(device_id):
