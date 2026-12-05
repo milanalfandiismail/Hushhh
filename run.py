@@ -1,4 +1,9 @@
+import os
 import click
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from app import create_app
 from app.extensions import db
 from app.models.user import User
@@ -64,4 +69,7 @@ def init_db():
     click.echo("Database initialization and seed complete!")
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    is_debug = os.environ.get('FLASK_DEBUG', '').lower() in ('1', 'true', 'yes') or (
+        os.environ.get('FLASK_ENV', 'development').lower() != 'production'
+    )
+    app.run(host='0.0.0.0', port=5000, debug=is_debug)

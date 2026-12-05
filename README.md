@@ -18,21 +18,50 @@ Sistem pemantauan kebisingan ruang perpustakaan berbasis **IoT (ESP32 + Sensor S
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
 
-# 2. Build local Tailwind CSS
+# 2. (Opsional tapi disarankan) Buat file .env dari template
+Copy-Item .env.example .env
+
+# 3. Build local Tailwind CSS
 npm install
 npm run build:css
 
-# 3. Inisialisasi database SQLite WAL (seed admin, petugas1, ruang & device default)
+# 4. Inisialisasi database SQLite WAL (seed admin, petugas1, ruang & device default)
 .\.venv\Scripts\flask --app run.py init-db
 
-# 4. (Opsional) Buat akun baru via CLI interaktif
+# 5. (Opsional) Buat akun baru via CLI interaktif
 .\.venv\Scripts\python scripts/create_admin.py
 
-# 5. Jalankan server Flask
+# 6. Jalankan server Flask
 .\.venv\Scripts\python run.py
 ```
 
 Akses dashboard di `http://127.0.0.1:5000/login` (default seed: `admin` / `admin123` atau `petugas1` / `petugas123`).
+
+## Konfigurasi `.env` & Mode Production vs Debug
+
+Sebelum menjalankan server (baik di Windows maupun Ubuntu), salin `.env.example` menjadi `.env`:
+- **Windows (PowerShell):** `Copy-Item .env.example .env`
+- **Ubuntu / Linux:** `cp .env.example .env`
+
+Isi utama `.env`:
+- `SECRET_KEY`: kunci rahasia session & CSRF (ganti dengan string acak yang panjang saat deploy).
+- `FLASK_ENV` & `FLASK_DEBUG`: mengatur mode server (`production` atau `development`/`debug`).
+- `DEPLOY_MODE`: mode jaringan (`OFFLINE`, `ONLINE`, atau `HYBRID`).
+- *(Catatan: token Telegram & Chat ID tidak perlu diisi di `.env` — langsung atur di halaman web `/notifications` karena disimpan permanen di SQLite).*
+
+**Cara membedakan & mengganti mode:**
+- **Mode Production** (disarankan untuk server / Ubuntu):
+  ```ini
+  FLASK_ENV=production
+  FLASK_DEBUG=0
+  ```
+  Saat `python run.py` dijalankan, di terminal akan muncul `Debug mode: off` (tanpa auto-reloader & tanpa debugger interaktif).
+- **Mode Debug / Development** (untuk ngoding & testing lokal):
+  ```ini
+  FLASK_ENV=development
+  FLASK_DEBUG=1
+  ```
+  Saat `python run.py` dijalankan, di terminal akan muncul `Debug mode: on` (auto-reload aktif saat file diubah). Jika file `.env` tidak dibuat sama sekali, server tetap berjalan dengan nilai default (`debug=on`).
 
 ## Simulator Perangkat ESP32
 ```powershell
