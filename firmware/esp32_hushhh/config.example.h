@@ -1,10 +1,10 @@
 #pragma once
 
 // Konfigurasi WiFi & Server Flask Hushhh (salin ke config.h sebelum upload)
-#define WIFI_SSID        "TM_2.4G"
-#define WIFI_PASS        ""
-#define SERVER_URL       "http://10.10.10.25:5000"  // URL server Flask (tanpa garis miring akhir)
-#define DEVICE_TOKEN     "DG7M-GVjUDQehkP0zsHqBdEofOOzY60xXZzlikF4C18"
+#define WIFI_SSID        "YOUR_WIFI_SSID"
+#define WIFI_PASS        "YOUR_WIFI_PASSWORD"
+#define SERVER_URL       "http://YOUR_SERVER_IP:5000"  // URL server Flask (tanpa garis miring akhir)
+#define DEVICE_TOKEN     "YOUR_DEVICE_TOKEN"
 
 // Pin Sensor Suara Analog KY-037 (WAJIB pin ADC1 murni ESP32: VP=36, VN=39, 34, 35, 32, 33)
 // JANGAN pakai pin digital (PIN_DO) untuk pengukuran dB/amplitudo karena hanya bernilai 0/1.
