@@ -67,6 +67,8 @@ def ingest(device):
     ingress = 'TUNNEL' if is_tunnel_ingress() else 'LAN'
     eval_result = None
     last_db_avg = None
+    pending_tg_alerts = []
+    pending_tg_resolved = []
 
     for item in items:
         # Ambil device_id & room_id dari pemilik Bearer Token jika tidak dikirim ESP32
@@ -87,6 +89,11 @@ def ingest(device):
             if not conv:
                 continue
             db_avg, db_peak = conv
+        elif 'db' in item:
+            db_avg = item.get('db')
+            db_peak = db_avg
+            if db_avg is None:
+                continue
         else:
             db_avg = item.get('db_avg')
             db_peak = item.get('db_peak', db_avg)
@@ -122,11 +129,11 @@ def ingest(device):
         last_db_avg = float(db_avg)
         room = db.session.get(Room, int(room_id))
         if room:
-            eval_result = RuleBasedClassifier.evaluate(room, float(db_avg), float(db_peak))
-            if eval_result.get('new_alert_created'):
-                alert = db.session.get(AlertEvent, eval_result['alert_id'])
-                if alert:
-                    TelegramNotifier.send_alert(alert, room)
+            eval_result = RuleBasedClassifier.evaluate(room, float(db_avg), float(db_peak), device_id=device.id)
+            if eval_result.get('new_alert_created') and eval_result.get('alert_id'):
+                pending_tg_alerts.append((eval_result['alert_id'], room.id))
+            if eval_result.get('resolved_alert_id'):
+                pending_tg_resolved.append((eval_result['resolved_alert_id'], room.id, float(eval_result.get('leq_30s') or db_avg)))
 
     req_latency = items[0].get('latency_ms') if isinstance(items[0], dict) else None
     device.last_latency_ms = int(req_latency) if req_latency is not None else max(1, int((time.perf_counter() - t0) * 1000))
@@ -136,6 +143,11 @@ def ingest(device):
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
+
+    for alert_id, r_id in pending_tg_alerts:
+        TelegramNotifier.send_alert_async(alert_id, r_id)
+    for alert_id, r_id, cur_db in pending_tg_resolved:
+        TelegramNotifier.send_resolved_async(alert_id, r_id, cur_db)
 
     room_obj = device.room
     warn_db = float(room_obj.threshold_warning) if room_obj else 60.0

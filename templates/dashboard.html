@@ -97,10 +97,10 @@
             'timestamp': alert.started_at,
             'room_name': alert.room.name if alert.room else 'Ruangan',
             'room_floor': 'Lantai ' ~ (alert.room.floor if alert.room else 1),
-            'device_id': 'ESP32',
+            'device_id': alert.device.name if alert.device else ((alert.room.devices | map(attribute='name') | join(', ')) if (alert.room and alert.room.devices) else '-'),
             'measured_db': alert.trigger_db,
             'peak_db': alert.trigger_db,
-            'threshold_db': alert.room.threshold_noisy if alert.room else 65,
+            'threshold_db': (alert.room.threshold_warning if alert.level == 'WASPADA' else alert.room.threshold_noisy) if alert.room else 65,
             'status': alert.status
           }) }}
         {% else %}

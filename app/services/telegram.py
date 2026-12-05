@@ -1,3 +1,4 @@
+import threading
 import requests
 from flask import current_app
 from app.models.alert import AlertEvent, AppSetting, format_dt_tz
@@ -65,3 +66,67 @@ class TelegramNotifier:
             db.session.commit()
             return True
         return False
+
+    @staticmethod
+    def send_alert_async(alert_id: int, room_id: int) -> None:
+        app = current_app._get_current_object()
+        if app.config.get('TESTING'):
+            alert_ev = db.session.get(AlertEvent, alert_id)
+            room_obj = db.session.get(Room, room_id)
+            if alert_ev and room_obj:
+                TelegramNotifier.send_alert(alert_ev, room_obj)
+            return
+
+        def _worker():
+            with app.app_context():
+                try:
+                    alert_ev = db.session.get(AlertEvent, alert_id)
+                    room_obj = db.session.get(Room, room_id)
+                    if alert_ev and room_obj:
+                        TelegramNotifier.send_alert(alert_ev, room_obj)
+                except Exception as e:
+                    app.logger.warning(f"[TELEGRAM_ASYNC] Gagal mengirim notifikasi: {e}")
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    @staticmethod
+    def send_resolved(alert_event: AlertEvent, room: Room, current_db: float | None = None) -> bool:
+        cfg = TelegramNotifier.get_config()
+        if not cfg['enabled'] or not cfg['bot_token'] or not cfg['chat_id']:
+            return False
+
+        db_str = f"{current_db:.1f}" if current_db is not None else f"{alert_event.trigger_db:.1f}"
+        time_str = format_dt_tz(
+            alert_event.resolved_at or alert_event.started_at,
+            AppSetting.get_val('display_timezone', 'UTC'),
+        )
+        message = (
+            f"*RESOLVED: KEBISINGAN KEMBALI NORMAL*\n"
+            f"Ruangan: *{room.name}* (Lt. {room.floor})\n"
+            f"Intensitas Kini: *{db_str} dBA*\n"
+            f"Waktu: {time_str}\n"
+            f"Status: *RESOLVED*"
+        )
+        return TelegramNotifier.send_raw(cfg['bot_token'], cfg['chat_id'], message)
+
+    @staticmethod
+    def send_resolved_async(alert_id: int, room_id: int, current_db: float | None = None) -> None:
+        app = current_app._get_current_object()
+        if app.config.get('TESTING'):
+            alert_ev = db.session.get(AlertEvent, alert_id)
+            room_obj = db.session.get(Room, room_id)
+            if alert_ev and room_obj:
+                TelegramNotifier.send_resolved(alert_ev, room_obj, current_db)
+            return
+
+        def _worker():
+            with app.app_context():
+                try:
+                    alert_ev = db.session.get(AlertEvent, alert_id)
+                    room_obj = db.session.get(Room, room_id)
+                    if alert_ev and room_obj:
+                        TelegramNotifier.send_resolved(alert_ev, room_obj, current_db)
+                except Exception as e:
+                    app.logger.warning(f"[TELEGRAM_ASYNC] Gagal mengirim notifikasi resolved: {e}")
+
+        threading.Thread(target=_worker, daemon=True).start()

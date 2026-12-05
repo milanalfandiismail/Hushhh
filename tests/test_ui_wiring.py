@@ -480,3 +480,324 @@ def test_dynamic_channels_ingest_1_and_3_pins():
     assert three.status_code == 201
     assert three.get_json()['saved_readings'] == 1
     assert three.get_json()['led_on'] is True
+
+
+def test_room_detail_cards_and_readings_api():
+    from datetime import datetime, timezone
+    from app.models.alert import AlertEvent, AppSetting
+    from app.models.alert import AlertEvent, AppSetting
+    from app.models.reading import Reading
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        u = User(username='viewer1', role='admin', is_active=True)
+        u.set_password('secret123')
+        r = Room(name='Ruang Baca Utama', floor=1)
+        db.session.add_all([u, r])
+        db.session.commit()
+        dev = Device(device_code='ESP32-TST1', name='Node 1', room_id=r.id, sensor_type='KY-037')
+        db.session.add(dev)
+        db.session.flush()
+        dev.generate_token()
+        db.session.add(Reading(device_id=dev.id, room_id=r.id, db_avg=52.3, db_peak=61.4, seq_number=1, nonce='n-room-1', measured_at=datetime.now(timezone.utc), ingress_path='LAN'))
+        db.session.commit()
+        room_id = r.id
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'viewer1', 'password': 'secret123'})
+
+    page = client.get(f'/rooms/{room_id}')
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert 'id="room-avg-db"' in html
+    assert 'id="room-peak-db"' in html
+    assert 'Data Terkirim (dB)' in html
+    assert 'Puncak (dB)' not in html
+
+    api = client.get(f'/api/v1/rooms/{room_id}/readings')
+    assert api.status_code == 200
+    data = api.get_json()
+    assert 'leq_30s' in data and 'db_peak' in data
+    assert data['readings'][0]['time_str']
+
+
+def test_ingest_single_db_and_server_computes_avg_peak():
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        u = User(username='adm_db', role='admin', is_active=True)
+        u.set_password('secret123')
+        r = Room(name='Ruang Diskusi', floor=2, threshold_warning=60.0)
+        db.session.add_all([u, r])
+        db.session.commit()
+        dev = Device(device_code='ESP32-DB1', name='Node DB', room_id=r.id, sensor_type='KY-037')
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+        room_id = r.id
+
+    client = app.test_client()
+    srv_ts = client.get('/api/v1/time').get_json()['server_time_utc']
+    r1 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {token}'}, json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'db-1', 'db': 72.5})
+    r2 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {token}'}, json={'timestamp': srv_ts, 'seq_number': 2, 'nonce': 'db-2', 'db': 45.0})
+    assert r1.status_code == 201 and r1.get_json()['saved_readings'] == 1
+    assert r2.status_code == 201 and r2.get_json()['saved_readings'] == 1
+
+    client.post('/login', data={'username': 'adm_db', 'password': 'secret123'})
+    api = client.get(f'/api/v1/rooms/{room_id}/readings')
+    assert api.status_code == 200
+    data = api.get_json()
+    assert data['db_peak'] == 72.5
+    assert data['leq_30s'] > 45.0
+
+
+def test_timezone_utc_conversion_and_esp32_no_vrms():
+    from datetime import datetime, timezone
+    from app.models.alert import AppSetting, format_dt_tz
+
+    app = create_app(TestUIConfig)
+    dt_utc = datetime(2026, 12, 5, 1, 2, 3, tzinfo=timezone.utc)
+    with app.app_context():
+        db.create_all()
+        assert format_dt_tz(dt_utc, 'UTC') == '2026-12-05 01:02:03 UTC'
+        assert format_dt_tz(dt_utc, 'WIB') == '2026-12-05 08:02:03 WIB'
+        assert format_dt_tz(dt_utc, 'WITA') == '2026-12-05 09:02:03 WITA'
+        assert format_dt_tz(dt_utc, 'WIT') == '2026-12-05 10:02:03 WIT'
+        AppSetting.set_val('display_timezone', 'WITA')
+        db.session.commit()
+        rendered = app.jinja_env.filters['format_tz'](dt_utc)
+        assert rendered == '2026-12-05 09:02:03 WITA'
+
+    with open('firmware/esp32_hushhh/esp32_hushhh.ino', 'r', encoding='utf-8') as f:
+        ino = f.read().lower()
+    assert 'vrms' not in ino
+
+
+def test_per_device_db_and_display_timezone_and_sidebar_polling():
+    from app.models.alert import AppSetting
+    app = create_app(TestUIConfig)
+    client = app.test_client()
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        room = Room(name='Ruang Baca 1', floor=1)
+        db.session.add_all([admin, room])
+        db.session.flush()
+        dev1 = Device(device_code='ESP32-R01', name='Node Ruang 1A', room_id=room.id, sensor_type='KY-037', status='ONLINE')
+        dev2 = Device(device_code='ESP32-R01B', name='Node Ruang 1B', room_id=room.id, sensor_type='KY-037', status='ONLINE')
+        db.session.add_all([dev1, dev2])
+        db.session.flush()
+        tok1 = dev1.generate_token()
+        tok2 = dev2.generate_token()
+        AppSetting.set_val('display_timezone', 'WITA')
+        db.session.commit()
+        room_id = room.id
+
+    srv_ts = client.get('/api/v1/time').get_json()['server_time_utc']
+    r1 = client.post('/api/v1/ingest', json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'n1', 'db': 52.4}, headers={'Authorization': f'Bearer {tok1}'})
+    r2 = client.post('/api/v1/ingest', json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'n2', 'db': 61.8}, headers={'Authorization': f'Bearer {tok2}'})
+    assert r1.status_code == 201 and r2.status_code == 201
+
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    res_api = client.get(f'/api/v1/rooms/{room_id}/readings')
+    assert res_api.status_code == 200
+    payload = res_api.get_json()
+    assert any(d['device_code'] == 'ESP32-R01' and d['latest_db'] == 52.4 for d in payload['devices'])
+    assert any(d['device_code'] == 'ESP32-R01B' and d['latest_db'] == 61.8 for d in payload['devices'])
+    assert all('device_code' in item for item in payload['readings'])
+
+    res_room = client.get(f'/rooms/{room_id}')
+    assert res_room.status_code == 200
+    html_room = res_room.get_data(as_text=True)
+    assert 'ESP32-R01' in html_room and '52.4 dB' in html_room
+    assert 'ESP32-R01B' in html_room and '61.8 dB' in html_room
+
+    res_dev = client.get('/devices')
+    assert res_dev.status_code == 200
+    html_dev = res_dev.get_data(as_text=True)
+    assert '52.4 dB' in html_dev and 'WITA' in html_dev
+
+    with open('frontend/js/telemetry.js', 'r', encoding='utf-8') as f:
+        js = f.read()
+    assert 'res.finalUrl' in js
+    assert "'/settings'" in js and "'/notifications'" in js and "'/users'" in js
+    assert 'flash-messages' in js and '5000' in js
+
+
+def test_resolved_alert_naive_datetime_cooldown_no_500():
+    from datetime import datetime, timezone, timedelta
+    from app.models.alert import AlertEvent
+    app = create_app(TestUIConfig)
+    client = app.test_client()
+    with app.app_context():
+        db.create_all()
+        r = Room(name='Ruang Cooldown', floor=1, threshold_warning=55.0, threshold_noisy=65.0, cooldown_minutes=1)
+        db.session.add(r)
+        db.session.flush()
+        dev = Device(device_code='ESP32-CD1', name='Node CD', room_id=r.id, sensor_type='KY-037')
+        db.session.add(dev)
+        db.session.flush()
+        tok = dev.generate_token()
+        ev = AlertEvent(
+            room_id=r.id,
+            status='RESOLVED',
+            level='RIBUT',
+            trigger_db=70.0,
+            started_at=datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=5),
+            resolved_at=datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(minutes=2),
+        )
+        db.session.add(ev)
+        db.session.commit()
+
+    srv_ts = client.get('/api/v1/time').get_json()['server_time_utc']
+    res = client.post('/api/v1/ingest', json={'timestamp': srv_ts, 'seq_number': 1, 'nonce': 'cd-1', 'db': 69.8}, headers={'Authorization': f'Bearer {tok}'})
+    assert res.status_code == 201
+
+
+def test_rule_engine_window_5s_and_settings_form():
+    from app.services.classifier import RuleBasedClassifier
+    app = create_app(TestUIConfig)
+    client = app.test_client()
+    with app.app_context():
+        db.create_all()
+        u = User(username='admin', role='admin')
+        u.set_password('admin123')
+        r = Room(name='Ruang Rule', floor=1, threshold_warning=55.0, threshold_noisy=65.0)
+        db.session.add_all([u, r])
+        db.session.commit()
+        assert RuleBasedClassifier.get_window_seconds() == 5
+
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    res = client.post('/settings', data={'action': 'save_rule', 'leq_window_seconds': '8', 'hysteresis_db': '3'}, follow_redirects=True)
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert 'Jendela Leq 8 detik' in html
+    with app.app_context():
+        assert RuleBasedClassifier.get_window_seconds() == 8
+        assert RuleBasedClassifier.get_hysteresis_db() == 3.0
+
+
+def test_alert_tracks_triggering_device_name():
+    from datetime import datetime, timezone
+    app = create_app(TestUIConfig)
+    client = app.test_client()
+    with app.app_context():
+        db.create_all()
+        u = User(username='admin', role='admin')
+        u.set_password('admin123')
+        r = Room(name='Ruang Baca', floor=2, threshold_warning=55.0, threshold_noisy=65.0, threshold_peak=80.0)
+        db.session.add_all([u, r])
+        db.session.commit()
+        d1 = Device(device_code='ESP32-A', name='Node Pojok Kiri', room_id=r.id)
+        d2 = Device(device_code='ESP32-B', name='Node Meja Tengah', room_id=r.id)
+        db.session.add_all([d1, d2])
+        db.session.flush()
+        tok1 = d1.generate_token()
+        tok2 = d2.generate_token()
+        db.session.commit()
+
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    res1 = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {tok1}'},
+        json={'db': 60.0, 'timestamp': now_ts, 'seq_number': 1, 'nonce': f'dev1-{now_ts}'},
+    )
+    assert res1.status_code == 201
+    res2 = client.post(
+        '/api/v1/ingest',
+        headers={'Authorization': f'Bearer {tok2}'},
+        json={'db': 72.0, 'timestamp': now_ts + 1, 'seq_number': 2, 'nonce': f'dev2-{now_ts}'},
+    )
+    assert res2.status_code == 201
+
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    alerts_html = client.get('/alerts').get_data(as_text=True)
+    assert 'Node Meja Tengah' in alerts_html
+    assert 'Lantai 2' in alerts_html
+
+
+def test_auto_resolve_sends_telegram_notification(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from app.models.alert import AlertEvent, AppSetting
+    from app.models.reading import Reading
+    from app.services.telegram import TelegramNotifier
+
+    app = create_app(TestUIConfig)
+    sent_messages = []
+    monkeypatch.setattr(TelegramNotifier, 'send_raw', staticmethod(lambda token, chat_id, text: sent_messages.append(text) or True))
+
+    with app.app_context():
+        db.create_all()
+        AppSetting.set_val('telegram_enabled', '1')
+        AppSetting.set_val('telegram_bot_token', 'dummy-bot-token')
+        AppSetting.set_val('telegram_chat_id', '123456')
+        room = Room(name='Ruang Resolve TG', floor=1, threshold_normal=45.0, threshold_warning=55.0, threshold_noisy=65.0, threshold_peak=80.0, cooldown_minutes=0)
+        db.session.add(room)
+        db.session.flush()
+        dev = Device(device_code='ESP32-RS1', name='Node Resolve', room_id=room.id, status='ONLINE')
+        db.session.add(dev)
+        db.session.flush()
+        raw_tok = dev.generate_token()
+        db.session.commit()
+        room_id = room.id
+
+    client = app.test_client()
+    headers = {'Authorization': f'Bearer {raw_tok}'}
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    r1 = client.post('/api/v1/ingest', json={'db': 72.0, 'timestamp': now_ts, 'seq_number': 1, 'nonce': f'rs1-{now_ts}'}, headers=headers)
+    assert r1.status_code == 201
+
+    with app.app_context():
+        for r in Reading.query.filter_by(room_id=room_id).all():
+            r.measured_at = datetime.now(timezone.utc) - timedelta(seconds=10)
+        db.session.commit()
+
+    r2 = client.post('/api/v1/ingest', json={'db': 40.0, 'timestamp': now_ts + 1, 'seq_number': 2, 'nonce': f'rs2-{now_ts}'}, headers=headers)
+    assert r2.status_code == 201
+
+    with app.app_context():
+        ev = AlertEvent.query.filter_by(room_id=room_id).first()
+        assert ev is not None
+        assert ev.status == 'RESOLVED'
+
+    assert any('RESOLVED: KEBISINGAN KEMBALI NORMAL' in m for m in sent_messages)
+
+
+def test_delete_device_with_alert_events_does_not_fail_fk():
+    from datetime import datetime, timezone
+    from app.models.alert import AlertEvent
+
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        room = Room(name='Ruang Del Dev', floor=1)
+        db.session.add(room)
+        db.session.flush()
+        dev = Device(device_code='ESP32-DEL1', name='Node Del', room_id=room.id, status='ONLINE')
+        db.session.add(dev)
+        db.session.flush()
+        raw_tok = dev.generate_token()
+        db.session.commit()
+        dev_id = dev.id
+        room_id = room.id
+
+    client = app.test_client()
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    r1 = client.post('/api/v1/ingest', json={'db': 75.0, 'timestamp': now_ts, 'seq_number': 1, 'nonce': f'del-{now_ts}'}, headers={'Authorization': f'Bearer {raw_tok}'})
+    assert r1.status_code == 201
+
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+    resp = client.post(f'/devices/{dev_id}/delete')
+    assert resp.status_code == 302
+
+    with app.app_context():
+        assert db.session.get(Device, dev_id) is None
+        ev = AlertEvent.query.filter_by(room_id=room_id).first()
+        assert ev is not None
+        assert ev.device_id is None

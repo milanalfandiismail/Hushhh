@@ -26,8 +26,9 @@
             <div>Ruangan: {{ dev.room.name if dev.room else 'Belum ditentukan' }}</div>
             <div>Sensor: {{ dev.sensor_type }}</div>
             <div>Firmware: v{{ dev.firmware_version }}</div>
+            <div>dB Terakhir: {{ "%.1f dB"|format(latest_db_map[dev.id]) if latest_db_map is defined and latest_db_map.get(dev.id) is not none else "N/A" }}</div>
             <div>Latensi: {{ dev.last_latency_ms ~ " ms" if dev.last_latency_ms is not none else "N/A" }}</div>
-            <div>Terakhir Terlihat: {{ dev.last_seen.strftime('%H:%M:%S UTC') if dev.last_seen else 'N/A' }}</div>
+            <div>Terakhir Terlihat: {{ (dev.last_seen | format_tz) if dev.last_seen else 'N/A' }}</div>
             <div class="pt-1 flex items-center gap-2 flex-wrap">
               <span>Token:</span>
               {% if dev.active_token %}

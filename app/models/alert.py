@@ -6,6 +6,7 @@ class AlertEvent(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     room_id = db.Column(db.Integer, db.ForeignKey('rooms.id'), nullable=False, index=True)
+    device_id = db.Column(db.Integer, db.ForeignKey('devices.id'), nullable=True)
     status = db.Column(db.String(16), default='OPEN', nullable=False)  # 'OPEN', 'ACKNOWLEDGED', 'RESOLVED'
     level = db.Column(db.String(16), nullable=False)  # 'WASPADA', 'RIBUT'
     trigger_db = db.Column(db.Float, nullable=False)
@@ -17,6 +18,7 @@ class AlertEvent(db.Model):
     telegram_sent = db.Column(db.Boolean, default=False, nullable=False)
 
     room = db.relationship('Room', back_populates='alerts')
+    device = db.relationship('Device', foreign_keys=[device_id])
     acknowledger = db.relationship('User', foreign_keys=[acknowledged_by])
 
 class AuditLog(db.Model):

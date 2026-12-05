@@ -49,7 +49,7 @@
 
     <div class="mt-4 flex items-baseline justify-between">
       <div>
-        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider block">Leq (30s)</span>
+        <span class="text-xs font-medium text-slate-500 uppercase tracking-wider block">Leq ({{ leq_window_seconds|default(5) }}s)</span>
         <span data-field="leq" class="text-3xl font-bold font-mono text-slate-900 dark:text-slate-50 tracking-tight">{{ leq }}</span>
         <span class="text-sm font-medium text-slate-500 ml-1">dB</span>
       </div>
@@ -94,11 +94,11 @@
   <tr class="border-b border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/50">
     <td class="py-3.5 px-4">
       <span class="font-mono font-bold text-xs text-slate-900 dark:text-zinc-100 block">#{{ alert.id }}</span>
-      <span class="text-[11px] text-slate-500 font-mono block">{{ alert.timestamp.strftime('%H:%M:%S WITA') if alert.timestamp else '--:--:--' }}</span>
+      <span class="text-[11px] text-slate-500 font-mono block">{{ alert.timestamp|format_tz if alert.timestamp else '--:--:--' }}</span>
     </td>
     <td class="py-3.5 px-4">
       <span class="font-semibold text-sm text-slate-900 dark:text-zinc-100 block">{{ alert.room_name }}</span>
-      <span class="text-xs text-slate-500 block">{{ alert.room_floor or 'Lantai 1' }} &bull; {{ alert.device_id or 'ESP32-R01' }}</span>
+      <span class="text-xs text-slate-500 block">{{ alert.room_floor or 'Lantai 1' }} &bull; {{ alert.device_id or '-' }}</span>
     </td>
     <td class="py-3.5 px-4">
       <span class="font-mono font-bold text-sm text-red-700 dark:text-red-400 block">{{ alert.measured_db }} dB(A)</span>

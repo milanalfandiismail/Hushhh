@@ -23,6 +23,14 @@ def create_app(config_class=Config):
     # Register Jinja globals
     app.jinja_env.globals['csrf_token'] = generate_csrf_token
 
+    @app.context_processor
+    def inject_rule_window():
+        try:
+            from app.services.classifier import RuleBasedClassifier
+            return {'leq_window_seconds': RuleBasedClassifier.get_window_seconds()}
+        except Exception:
+            return {'leq_window_seconds': 5}
+
     # Middleware Hooks
     @app.before_request
     def check_csrf():
@@ -80,5 +88,11 @@ def create_app(config_class=Config):
     @app.errorhandler(429)
     def too_many_requests(e):
         return jsonify({'error': 'Too Many Requests'}), 429
+
+    from app.models.alert import AppSetting, format_dt_tz
+
+    @app.template_filter('format_tz')
+    def format_tz_filter(dt):
+        return format_dt_tz(dt, AppSetting.get_val('display_timezone', 'UTC'))
 
     return app

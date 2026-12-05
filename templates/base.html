@@ -32,7 +32,7 @@
 
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-          <div class="mb-4 space-y-2">
+          <div id="flash-messages" class="mb-4 space-y-2">
             {% for category, msg in messages %}
               {% if category != 'auth_error' %}
                 <div class="p-3 rounded border text-xs font-mono {{ 'bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300' if category == 'error' else 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300' }}" role="alert">

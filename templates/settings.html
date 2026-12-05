@@ -4,55 +4,91 @@
 <div class="space-y-6">
   <div>
     <h1 class="text-xl font-bold text-slate-900 dark:text-zinc-100">Pengaturan Ambang Batas Akustik</h1>
-    <p class="text-sm text-slate-500 dark:text-zinc-400">Konfigurasi nilai dBA per ruangan dan toleransi histeresis</p>
+    <p class="text-sm text-slate-500 dark:text-zinc-400">Konfigurasi aturan evaluasi global (Leq & histeresis) serta ambang batas dB per ruangan</p>
   </div>
 
-  {% if rooms %}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {% for room in rooms %}
-        <form method="POST" class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg space-y-4">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="room_id" value="{{ room.id }}">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+    <form method="POST" class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg flex flex-col justify-between space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="save_rule">
 
-          <h3 class="font-bold text-slate-900 dark:text-zinc-100">{{ room.name }}</h3>
+      <div class="space-y-4">
+        <div>
+          <h3 class="font-bold text-slate-900 dark:text-zinc-100">Aturan Evaluasi Global (Rule Engine)</h3>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Berlaku untuk seluruh ruangan dalam menghitung rata-rata suara dan kestabilan status</p>
+        </div>
 
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block text-slate-500 dark:text-zinc-400 mb-1">Ambang Normal (dB)</label>
-              <input type="number" step="1" name="threshold_normal" value="{{ room.threshold_normal|int }}"
-                     class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-500 dark:text-zinc-400 mb-1">Ambang Waspada (dB)</label>
-              <input type="number" step="1" name="threshold_warning" value="{{ room.threshold_warning|int }}"
-                     class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-500 dark:text-zinc-400 mb-1">Ambang Ribut (dB)</label>
-              <input type="number" step="1" name="threshold_noisy" value="{{ room.threshold_noisy|int }}"
-                     class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-500 dark:text-zinc-400 mb-1">Peak Emergency (dB)</label>
-              <input type="number" step="1" name="threshold_peak" value="{{ room.threshold_peak|int }}"
-                     class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
-            </div>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Jendela Rata-rata Leq (detik, 1–60)</label>
+            <input type="number" min="1" max="60" step="1" name="leq_window_seconds" value="{{ leq_window_seconds if leq_window_seconds is defined else 5 }}"
+                   class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Durasi hitung rata-rata (Leq) & Peak. Default 5 detik agar notifikasi cepat muncul.</p>
           </div>
 
           <div>
-            <label class="block text-slate-500 dark:text-zinc-400 text-xs mb-1">Cooldown Minutes</label>
-            <input type="number" name="cooldown_minutes" value="{{ room.cooldown_minutes }}"
-                   class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono text-xs">
+            <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Toleransi Histeresis (dB, 0–10)</label>
+            <input type="number" min="0" max="10" step="1" name="hysteresis_db" value="{{ hysteresis_db if hysteresis_db is defined else 2 }}"
+                   class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Batas tahan turun agar status tidak berkedip (mis. Waspada 55 dB baru turun ke Normal jika &lt; 53 dB).</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-2 bg-blue-700 hover:bg-blue-800 text-white rounded text-xs font-semibold">Simpan Aturan Global</button>
+    </form>
+
+    {% if rooms %}
+      {% for room in rooms %}
+        <form method="POST" class="p-5 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg flex flex-col justify-between space-y-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="room_id" value="{{ room.id }}">
+
+          <div class="space-y-4">
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-zinc-100">{{ room.name }}</h3>
+              <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Batas intensitas suara (dB) dan jeda notifikasi ruangan</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Ambang Normal (dB)</label>
+                <input type="number" step="1" name="threshold_normal" value="{{ room.threshold_normal|int }}"
+                       class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Ambang Waspada (dB)</label>
+                <input type="number" step="1" name="threshold_warning" value="{{ room.threshold_warning|int }}"
+                       class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Ambang Ribut (dB)</label>
+                <input type="number" step="1" name="threshold_noisy" value="{{ room.threshold_noisy|int }}"
+                       class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Peak Emergency (dB)</label>
+                <input type="number" step="1" name="threshold_peak" value="{{ room.threshold_peak|int }}"
+                       class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+              </div>
+            </div>
+
+            <div class="text-xs">
+              <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Jeda Notif Setelah RESOLVED / Cooldown (menit)</label>
+              <input type="number" min="0" step="1" name="cooldown_minutes" value="{{ room.cooldown_minutes }}"
+                     class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
+              <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Waktu tunggu setelah alert RESOLVED sebelum notifikasi Telegram baru boleh dikirim lagi (mencegah spam).</p>
+            </div>
           </div>
 
           <button type="submit" class="w-full py-2 bg-slate-900 dark:bg-blue-700 text-white rounded text-xs font-semibold hover:bg-slate-800 dark:hover:bg-blue-800">Simpan Ambang Batas</button>
         </form>
       {% endfor %}
-    </div>
-  {% else %}
-    <div class="p-8 text-center bg-white dark:bg-zinc-900 border border-dashed border-slate-300 dark:border-zinc-700 rounded-lg">
-      <p class="text-sm text-slate-600 dark:text-zinc-300 font-medium">Belum ada ruangan untuk dikonfigurasi.</p>
-    </div>
-  {% endif %}
+    {% else %}
+      <div class="p-8 text-center bg-white dark:bg-zinc-900 border border-dashed border-slate-300 dark:border-zinc-700 rounded-lg flex items-center justify-center">
+        <p class="text-sm text-slate-600 dark:text-zinc-300 font-medium">Belum ada ruangan untuk dikonfigurasi.</p>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

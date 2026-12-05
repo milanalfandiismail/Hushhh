@@ -93,11 +93,12 @@
           window.location.href = url;
           return null;
         }
-        return r.text();
+        var finalUrl = r.url || url;
+        return r.text().then(function (html) { return { html: html, finalUrl: finalUrl }; });
       })
-      .then(function (html) {
-        if (!html) return;
-        var doc = new DOMParser().parseFromString(html, 'text/html');
+      .then(function (res) {
+        if (!res || !res.html) return;
+        var doc = new DOMParser().parseFromString(res.html, 'text/html');
         var nextMain = doc.getElementById('main-content');
         var curMain = document.getElementById('main-content');
         if (!nextMain || !curMain) {
@@ -105,10 +106,12 @@
           return;
         }
         curMain.innerHTML = nextMain.innerHTML;
+        var nf = curMain.querySelector('#flash-messages');
+        if (nf && !nf.dataset.flashTs) nf.dataset.flashTs = String(Date.now());
         document.title = doc.title || document.title;
-        if (push) history.pushState({}, '', url);
+        if (push) history.pushState({}, '', res.finalUrl);
         updateSidebarActive(window.location.pathname);
-        if (typeof drawRoomChart === 'function') drawRoomChart();
+        if (typeof window.__hushhhPollNow === 'function') window.__hushhhPollNow(true);
       })
       .catch(function () { window.location.href = url; });
   }
@@ -233,25 +236,126 @@
       .catch(function () {});
   }
 
-  if (window.location.pathname === '/dashboard' || window.location.pathname === '/') {
-    setInterval(pollRooms, 3000);
-  }
-
-  var chartCanvas = document.getElementById('roomNoiseChart');
-  if (chartCanvas && typeof window.Chart === 'function') {
+  function drawRoomChart() {
+    var chartCanvas = document.getElementById('roomNoiseChart');
+    if (!chartCanvas) return;
     var roomId = chartCanvas.getAttribute('data-room-id');
-    fetch('/api/v1/rooms/' + roomId + '/readings?limit=20', { credentials: 'same-origin' })
+    fetch('/api/v1/rooms/' + roomId + '/readings?limit=30', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (payload) {
         if (!payload || !Array.isArray(payload.readings)) return;
-        new window.Chart(chartCanvas, {
-          type: 'line',
-          data: {
-            labels: payload.readings.map(function (x) { return x.timestamp; }),
-            datasets: [{ label: 'dBA', data: payload.readings.map(function (x) { return x.db_avg; }), borderColor: '#1d4ed8' }]
+        var avgEl = document.getElementById('room-avg-db');
+        var peakEl = document.getElementById('room-peak-db');
+        if (avgEl && payload.leq_30s !== undefined) avgEl.textContent = Number(payload.leq_30s).toFixed(1);
+        if (peakEl && payload.db_peak !== undefined) peakEl.textContent = Number(payload.db_peak).toFixed(1);
+
+        var devGrid = document.getElementById('room-devices-grid');
+        if (devGrid && Array.isArray(payload.devices)) {
+          if (payload.devices.length === 0) {
+            devGrid.innerHTML = '<div class="text-xs text-slate-400 dark:text-zinc-500">Belum ada perangkat terdaftar di ruangan ini.</div>';
+          } else {
+            devGrid.innerHTML = payload.devices.map(function (d) {
+              var dbTxt = d.latest_db !== null && d.latest_db !== undefined ? Number(d.latest_db).toFixed(1) + ' dB' : '--.- dB';
+              return '<div class="p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between gap-3">' +
+                '<div><div class="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">' + d.device_code + '</div><div class="text-[11px] text-slate-500 dark:text-zinc-400">' + d.name + ' • ' + d.status + '</div></div>' +
+                '<div class="text-right"><div class="font-mono text-sm font-bold text-blue-700 dark:text-blue-400">' + dbTxt + '</div><div class="font-mono text-[10px] text-slate-400 dark:text-zinc-500">' + (d.time_str || 'N/A') + '</div></div>' +
+              '</div>';
+            }).join('');
           }
-        });
+        }
+
+        var tbody = document.getElementById('room-readings-body');
+        if (tbody) {
+          if (payload.readings.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-xs text-slate-400 dark:text-zinc-500">Belum ada data pengukuran.</td></tr>';
+          } else {
+            tbody.innerHTML = payload.readings.slice().reverse().map(function (x) {
+              return '<tr><td class="p-3 font-mono text-xs text-slate-700 dark:text-zinc-300">' + (x.time_str || x.timestamp) + '</td><td class="p-3 font-mono text-xs text-slate-600 dark:text-zinc-400">' + (x.device_code || '-') + '</td><td class="p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">' + Number(x.db_avg).toFixed(1) + ' dB</td></tr>';
+            }).join('');
+          }
+        }
+
+        if (typeof window.Chart === 'function') {
+          new window.Chart(chartCanvas, {
+            type: 'line',
+            data: {
+              labels: payload.readings.map(function (x) { return x.time_str || x.timestamp; }),
+              datasets: [{ label: 'dBA', data: payload.readings.map(function (x) { return x.db_avg; }), borderColor: '#1d4ed8' }]
+            }
+          });
+        }
       })
       .catch(function () {});
   }
+
+  function hasOpenModalOrFocus() {
+    var openModal = document.querySelector('[role="dialog"]:not(.hidden)');
+    if (openModal) return true;
+    var active = document.activeElement;
+    if (active && active.closest('#main-content') && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) return true;
+    if (document.querySelector('[data-token-masked="false"]')) return true;
+    return false;
+  }
+
+  function stampInitialFlash() {
+    var fl = document.getElementById('flash-messages');
+    if (fl && !fl.dataset.flashTs) fl.dataset.flashTs = String(Date.now());
+  }
+  stampInitialFlash();
+
+  function refreshMainPartial() {
+    if (hasOpenModalOrFocus()) return;
+    fetch(window.location.href, { headers: { 'X-Requested-With': 'pjax' }, credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (html) {
+        if (!html || hasOpenModalOrFocus()) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var nextMain = doc.getElementById('main-content');
+        var curMain = document.getElementById('main-content');
+        if (!nextMain || !curMain) return;
+        var curFlash = curMain.querySelector('#flash-messages');
+        var nextFlash = nextMain.querySelector('#flash-messages');
+        curMain.innerHTML = nextMain.innerHTML;
+        if (nextFlash) {
+          var nf = curMain.querySelector('#flash-messages');
+          if (nf) nf.dataset.flashTs = String(Date.now());
+        } else if (curFlash) {
+          var ts = Number(curFlash.dataset.flashTs || 0);
+          if (!ts) {
+            curFlash.dataset.flashTs = String(Date.now());
+            curMain.prepend(curFlash);
+          } else if (Date.now() - ts < 5000) {
+            curMain.prepend(curFlash);
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  var isPolling = false;
+  function runLivePoll(force) {
+    if ((!force && isPolling) || document.hidden) return;
+    isPolling = true;
+    try {
+      var path = window.location.pathname;
+      if (path === '/dashboard' || path === '/') {
+        pollRooms();
+      } else if (path.indexOf('/rooms/') === 0) {
+        drawRoomChart();
+      } else if (path === '/alerts' || path === '/devices' || path === '/logs' || path === '/settings' || path === '/notifications' || path === '/users') {
+        refreshMainPartial();
+      }
+    } finally {
+      setTimeout(function () { isPolling = false; }, 250);
+    }
+  }
+
+  window.__hushhhPollNow = runLivePoll;
+  setInterval(runLivePoll, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) runLivePoll();
+  });
+  window.addEventListener('focus', runLivePoll);
+
+  runLivePoll();
 })();

@@ -2,8 +2,9 @@ from datetime import datetime, timezone, timedelta
 from flask import Blueprint, jsonify, request
 from flask_login import login_required
 from app.models.room import Room
+from app.models.device import Device
 from app.models.reading import Reading
-from app.models.alert import AlertEvent
+from app.models.alert import AlertEvent, AppSetting, format_dt_tz
 from app.services.classifier import RuleBasedClassifier
 
 bp = Blueprint('api_rooms', __name__, url_prefix='/api/v1')
@@ -34,7 +35,7 @@ def get_rooms():
             'floor': r.floor,
             'status': status,
             'db_current': latest.db_avg if latest else 35.0,
-            'db_peak': latest.db_peak if latest else 35.0,
+            'db_peak': RuleBasedClassifier.calculate_peak_30s(r.id),
             'leq_30s': leq_30s,
             'thresholds': {
                 'normal': r.threshold_normal,
@@ -51,12 +52,37 @@ def get_room_readings(room_id):
     limit = min(int(request.args.get('limit', 50)), 200)
     readings = Reading.query.filter_by(room_id=room_id).order_by(Reading.measured_at.desc()).limit(limit).all()
     
+    tz_name = AppSetting.get_val('display_timezone', 'UTC')
+    leq_30s = RuleBasedClassifier.calculate_leq_30s(room_id)
+    latest = readings[0] if readings else None
     data = [{
         'id': r.id,
+        'device_code': r.device.device_code if r.device else '-',
         'db_avg': r.db_avg,
         'db_peak': r.db_peak,
-        'timestamp': int(r.measured_at.timestamp()),
+        'time_str': format_dt_tz(r.measured_at, tz_name).split(' ')[1],
+        'timestamp': int((r.measured_at if r.measured_at.tzinfo else r.measured_at.replace(tzinfo=timezone.utc)).timestamp()),
         'ingress': r.ingress_path
     } for r in reversed(readings)]
     
-    return jsonify({'room_id': room_id, 'count': len(data), 'readings': data}), 200
+    room_devices = Device.query.filter_by(room_id=room_id).order_by(Device.id).all()
+    devices_data = []
+    for d in room_devices:
+        lr = Reading.query.filter_by(device_id=d.id).order_by(Reading.measured_at.desc()).first()
+        devices_data.append({
+            'id': d.id,
+            'device_code': d.device_code,
+            'name': d.name,
+            'status': d.status,
+            'latest_db': round(lr.db_avg, 1) if lr else None,
+            'time_str': format_dt_tz(d.last_seen, tz_name) if d.last_seen else 'N/A',
+        })
+
+    return jsonify({
+        'room_id': room_id,
+        'count': len(data),
+        'leq_30s': leq_30s,
+        'db_peak': RuleBasedClassifier.calculate_peak_30s(room_id),
+        'devices': devices_data,
+        'readings': data
+    }), 200

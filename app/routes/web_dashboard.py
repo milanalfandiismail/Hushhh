@@ -85,9 +85,39 @@ def room_detail(room_id):
     room = db.session.get(Room, room_id)
     if not room:
         return redirect(url_for('web_dashboard.rooms_index'))
+    tz_name = AppSetting.get_val('display_timezone', 'UTC')
     readings = Reading.query.filter_by(room_id=room.id).order_by(Reading.measured_at.desc()).limit(30).all()
     alerts = AlertEvent.query.filter_by(room_id=room.id).order_by(AlertEvent.started_at.desc()).limit(5).all()
-    return render_template('room_detail.html', room=room, all_rooms=all_rooms, readings=readings, alerts=alerts, active_nav='rooms')
+    leq_30s = RuleBasedClassifier.calculate_leq_30s(room.id)
+    latest_peak = RuleBasedClassifier.calculate_peak_30s(room.id) if readings else '--.-'
+    room_devices = Device.query.filter_by(room_id=room.id).order_by(Device.id).all()
+    device_cards = []
+    for d in room_devices:
+        lr = Reading.query.filter_by(device_id=d.id).order_by(Reading.measured_at.desc()).first()
+        device_cards.append({
+            'id': d.id,
+            'device_code': d.device_code,
+            'name': d.name,
+            'status': d.status,
+            'latest_db': round(lr.db_avg, 1) if lr else None,
+            'last_seen': d.last_seen,
+        })
+    formatted_readings = [{
+        'time_str': format_dt_tz(r.measured_at, tz_name).split(' ')[1],
+        'device_code': r.device.device_code if r.device else '-',
+        'db_avg': r.db_avg
+    } for r in readings]
+    return render_template(
+        'room_detail.html',
+        room=room,
+        all_rooms=all_rooms,
+        device_cards=device_cards,
+        readings=formatted_readings,
+        leq_30s=leq_30s,
+        latest_peak=latest_peak,
+        alerts=alerts,
+        active_nav='rooms'
+    )
 
 
 @bp.route('/rooms/create', methods=['POST'])
@@ -163,7 +193,11 @@ def alerts():
 def devices():
     all_devices = Device.query.all()
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
-    return render_template('devices.html', devices=all_devices, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
+    latest_db_map = {}
+    for d in all_devices:
+        lr = Reading.query.filter_by(device_id=d.id).order_by(Reading.measured_at.desc()).first()
+        latest_db_map[d.id] = round(lr.db_avg, 1) if lr else None
+    return render_template('devices.html', devices=all_devices, latest_db_map=latest_db_map, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
 
 
 @bp.route('/devices/register', methods=['POST'])
@@ -245,6 +279,7 @@ def set_device_actuator_web(device_id):
 def delete_device_web(device_id):
     dev = db.session.get(Device, device_id)
     if dev:
+        AlertEvent.query.filter_by(device_id=dev.id).update({'device_id': None})
         Reading.query.filter_by(device_id=dev.id).delete()
         _audit('DEVICE_DELETE', f'Hapus perangkat {dev.device_code}')
         db.session.delete(dev)
@@ -270,6 +305,16 @@ def rotate_device_web(device_id):
 def settings():
     rooms = Room.query.order_by(Room.floor, Room.id).all()
     if request.method == 'POST':
+        if request.form.get('action') == 'save_rule':
+            win = max(1, min(60, int(float(request.form.get('leq_window_seconds') or 5))))
+            hyst = max(0, min(10, int(float(request.form.get('hysteresis_db') or 2))))
+            AppSetting.set_val('leq_window_seconds', str(win))
+            AppSetting.set_val('hysteresis_db', str(hyst))
+            _audit('RULE_UPDATE', f'Ubah rule Leq={win}s, histeresis={hyst}dB')
+            db.session.commit()
+            flash(f'Aturan evaluasi disimpan (Jendela Leq {win} detik, Histeresis {hyst} dB).', 'success')
+            return redirect(url_for('web_dashboard.settings'))
+
         room_id = request.form.get('room_id')
         r = db.session.get(Room, int(room_id)) if room_id and room_id.isdigit() else None
         if r:
@@ -281,7 +326,17 @@ def settings():
             _audit('THRESHOLD_UPDATE', f'Ubah ambang batas {r.name}')
             db.session.commit()
             flash('Ambang batas berhasil diperbarui.', 'success')
-    return render_template('settings.html', rooms=rooms, all_rooms=rooms, active_nav='settings')
+            return redirect(url_for('web_dashboard.settings'))
+    leq_window_seconds = RuleBasedClassifier.get_window_seconds()
+    hysteresis_db = int(RuleBasedClassifier.get_hysteresis_db())
+    return render_template(
+        'settings.html',
+        rooms=rooms,
+        all_rooms=rooms,
+        leq_window_seconds=leq_window_seconds,
+        hysteresis_db=hysteresis_db,
+        active_nav='settings'
+    )
 
 
 @bp.route('/users')
