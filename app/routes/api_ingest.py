@@ -130,8 +130,10 @@ def ingest(device):
         room = db.session.get(Room, int(room_id))
         if room:
             eval_result = RuleBasedClassifier.evaluate(room, float(db_avg), float(db_peak), device_id=device.id)
-            if eval_result.get('new_alert_created') and eval_result.get('alert_id'):
-                pending_tg_alerts.append((eval_result['alert_id'], room.id))
+            if (eval_result.get('new_alert_created') or eval_result.get('escalated_to_ribut')) and eval_result.get('alert_id'):
+                pair = (eval_result['alert_id'], room.id)
+                if pair not in pending_tg_alerts:
+                    pending_tg_alerts.append(pair)
             if eval_result.get('resolved_alert_id'):
                 pending_tg_resolved.append((eval_result['resolved_alert_id'], room.id, float(eval_result.get('leq_30s') or db_avg)))
 

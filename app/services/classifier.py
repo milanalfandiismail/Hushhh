@@ -94,6 +94,7 @@ class RuleBasedClassifier:
 
         # 4. Manage AlertEvent lifecycle
         new_alert_created = False
+        escalated_to_ribut = False
         active_alert = None
         resolved_alert_id = None
 
@@ -126,6 +127,7 @@ class RuleBasedClassifier:
                 candidate_db = current_peak if is_peak_trigger else leq_30s
                 if status == 'RIBUT' and latest_alert.level == 'WASPADA':
                     latest_alert.level = 'RIBUT'
+                    escalated_to_ribut = True
                 if candidate_db >= latest_alert.trigger_db:
                     latest_alert.trigger_db = candidate_db
                     if device_id is not None:
@@ -145,6 +147,7 @@ class RuleBasedClassifier:
             'peak': current_peak,
             'is_peak_trigger': is_peak_trigger,
             'new_alert_created': new_alert_created,
+            'escalated_to_ribut': escalated_to_ribut,
             'alert_id': active_alert.id if active_alert else None,
             'resolved_alert_id': resolved_alert_id
         }

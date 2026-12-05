@@ -13,6 +13,14 @@ DEFAULT_TEMPLATE = (
     "Status: *{status}*"
 )
 
+DEFAULT_RESOLVED_TEMPLATE = (
+    "*RESOLVED: KEBISINGAN KEMBALI NORMAL*\n"
+    "Ruangan: *{room}* (Lt. {floor})\n"
+    "Intensitas Kini: *{db} dBA*\n"
+    "Waktu: {time}\n"
+    "Status: *{status}*"
+)
+
 
 class _SafeDict(dict):
     def __missing__(self, key):
@@ -29,6 +37,7 @@ class TelegramNotifier:
             'bot_token': AppSetting.get_val('telegram_bot_token', current_app.config.get('TELEGRAM_BOT_TOKEN') or ''),
             'chat_id': AppSetting.get_val('telegram_chat_id', current_app.config.get('TELEGRAM_CHAT_ID') or ''),
             'template': AppSetting.get_val('telegram_message_template', DEFAULT_TEMPLATE),
+            'resolved_template': AppSetting.get_val('telegram_resolved_template', DEFAULT_RESOLVED_TEMPLATE),
         }
 
     @staticmethod
@@ -100,13 +109,17 @@ class TelegramNotifier:
             alert_event.resolved_at or alert_event.started_at,
             AppSetting.get_val('display_timezone', 'UTC'),
         )
-        message = (
-            f"*RESOLVED: KEBISINGAN KEMBALI NORMAL*\n"
-            f"Ruangan: *{room.name}* (Lt. {room.floor})\n"
-            f"Intensitas Kini: *{db_str} dBA*\n"
-            f"Waktu: {time_str}\n"
-            f"Status: *RESOLVED*"
-        )
+        threshold = room.threshold_noisy if alert_event.level == 'RIBUT' else room.threshold_warning
+        message = cfg['resolved_template'].format_map(_SafeDict(
+            level=alert_event.level,
+            room=room.name,
+            floor=room.floor,
+            db=db_str,
+            threshold=f"{threshold:.1f}",
+            time=time_str,
+            status='RESOLVED',
+            url=current_app.config.get('PUBLIC_BASE_URL') or current_app.config.get('LOCAL_BASE_URL') or '',
+        ))
         return TelegramNotifier.send_raw(cfg['bot_token'], cfg['chat_id'], message)
 
     @staticmethod

@@ -5,7 +5,7 @@ from app.models.room import Room
 from app.models.device import Device
 from app.models.reading import Reading
 from app.models.alert import AlertEvent, AuditLog, AppSetting, TZ_OFFSETS, format_dt_tz
-from app.services.telegram import TelegramNotifier, DEFAULT_TEMPLATE
+from app.services.telegram import TelegramNotifier, DEFAULT_TEMPLATE, DEFAULT_RESOLVED_TEMPLATE
 from app.models.user import User
 from app.security.auth import require_role
 from app.services.classifier import RuleBasedClassifier
@@ -460,6 +460,7 @@ def notifications():
         AppSetting.set_val('telegram_bot_token', (request.form.get('bot_token') or '').strip())
         AppSetting.set_val('telegram_chat_id', (request.form.get('chat_id') or '').strip())
         AppSetting.set_val('telegram_message_template', request.form.get('message_template') or DEFAULT_TEMPLATE)
+        AppSetting.set_val('telegram_resolved_template', request.form.get('resolved_template') or DEFAULT_RESOLVED_TEMPLATE)
         db.session.add(AuditLog(
             user_id=current_user.id,
             action='UPDATE_NOTIFICATION_CONFIG',

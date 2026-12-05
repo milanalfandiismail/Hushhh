@@ -801,3 +801,95 @@ def test_delete_device_with_alert_events_does_not_fail_fk():
         ev = AlertEvent.query.filter_by(room_id=room_id).first()
         assert ev is not None
         assert ev.device_id is None
+
+
+def test_notifications_resolved_template_editable(monkeypatch):
+    from app.models.alert import AlertEvent, AppSetting
+    from app.services.telegram import TelegramNotifier
+
+    app = create_app(TestUIConfig)
+    sent_messages = []
+    monkeypatch.setattr(TelegramNotifier, 'send_raw', staticmethod(lambda token, chat_id, text: sent_messages.append(text) or True))
+
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin', role='admin')
+        admin.set_password('admin123')
+        db.session.add(admin)
+        room = Room(name='Ruang Tenang', floor=2)
+        db.session.add(room)
+        db.session.commit()
+        room_id = room.id
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+    get_resp = client.get('/notifications')
+    assert get_resp.status_code == 200
+    assert 'resolved_template' in get_resp.get_data(as_text=True)
+
+    post_resp = client.post('/notifications', data={
+        'telegram_enabled': '1',
+        'bot_token': 'tok-123',
+        'chat_id': '999',
+        'message_template': 'ALERT {room} {db}',
+        'resolved_template': 'AMAN: {room} kini {db} dBA ({status})',
+    })
+    assert post_resp.status_code == 302
+
+    with app.app_context():
+        assert AppSetting.get_val('telegram_resolved_template') == 'AMAN: {room} kini {db} dBA ({status})'
+        room_obj = db.session.get(Room, room_id)
+        ev = AlertEvent(room_id=room_obj.id, level='WASPADA', trigger_db=58.0, status='RESOLVED')
+        db.session.add(ev)
+        db.session.flush()
+        ok = TelegramNotifier.send_resolved(ev, room_obj, current_db=42.5)
+        assert ok is True
+
+    assert sent_messages == ['AMAN: Ruang Tenang kini 42.5 dBA (RESOLVED)']
+
+
+def test_waspada_escalation_to_ribut_sends_telegram_notification(monkeypatch):
+    import time
+    from app.models.alert import AppSetting
+    from app.services.telegram import TelegramNotifier
+
+    app = create_app(TestUIConfig)
+    sent_messages = []
+    monkeypatch.setattr(TelegramNotifier, 'send_raw', staticmethod(lambda token, chat_id, text: sent_messages.append(text) or True))
+
+    with app.app_context():
+        db.create_all()
+        AppSetting.set_val('telegram_enabled', '1')
+        AppSetting.set_val('telegram_bot_token', 'tok-123')
+        AppSetting.set_val('telegram_chat_id', '999')
+        room = Room(name='Ruang Eskalasi', floor=1, threshold_normal=45.0, threshold_warning=55.0, threshold_noisy=65.0, threshold_peak=80.0, cooldown_minutes=0)
+        db.session.add(room)
+        db.session.flush()
+        dev = Device(device_code='ESP-ESC-1', name='Node Escalate', room_id=room.id, status='ONLINE')
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+        room_id = room.id
+
+    client = app.test_client()
+    now_ts = int(time.time())
+
+    # 1. Trigger WASPADA (58 dB)
+    r1 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {token}'}, json={
+        'device_id': 'ESP-ESC-1', 'room_id': room_id, 'timestamp': now_ts, 'seq_number': 1, 'nonce': 'esc-n1', 'db_avg': 58.0, 'db_peak': 60.0
+    })
+    assert r1.status_code == 201
+    assert r1.get_json()['room_status'] == 'WASPADA'
+    assert len(sent_messages) == 1
+    assert 'WASPADA' in sent_messages[0]
+
+    # 2. Escalate to RIBUT via peak trigger (82 dB >= 80 dB)
+    r2 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {token}'}, json={
+        'device_id': 'ESP-ESC-1', 'room_id': room_id, 'timestamp': now_ts + 1, 'seq_number': 2, 'nonce': 'esc-n2', 'db_avg': 72.0, 'db_peak': 82.0
+    })
+    assert r2.status_code == 201
+    assert r2.get_json()['room_status'] == 'RIBUT'
+    assert len(sent_messages) == 2
+    assert 'RIBUT' in sent_messages[1]
