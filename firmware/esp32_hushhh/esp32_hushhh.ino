@@ -2,6 +2,7 @@
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <math.h>
+#include <time.h> // Library waktu bawaan ESP32
 #include "config.h"
 
 Preferences prefs;
@@ -62,6 +63,29 @@ float estimateDbPin(int idx, float amp) {
 
 bool syncServerTime() {
   if (WiFi.status() != WL_CONNECTED) return false;
+
+  // 1. Coba sinkronisasi menggunakan NTP bawaan (pool.ntp.org, zona waktu UTC 0)
+  configTime(0, 0, "pool.ntp.org", "time.nist.gov");
+  Serial.print("[TIME] Menunggu sinkronisasi NTP");
+  
+  struct tm timeinfo;
+  int retry = 0;
+  while (!getLocalTime(&timeinfo, 1000) && ++retry < 5) {
+    Serial.print(".");
+  }
+
+  if (retry < 5) {
+    time_t epochSeconds = mktime(&timeinfo);
+    if (epochSeconds > 1700000000LL) {
+      timeOffsetSec = epochSeconds - (int64_t)(millis() / 1000);
+      timeSynced = true;
+      Serial.printf("\n[TIME] Sinkronisasi NTP UTC OK: %lld\n", (long long)epochSeconds);
+      return true;
+    }
+  }
+  Serial.println("\n[TIME] NTP gagal, mencoba fallback ke endpoint server...");
+
+  // 2. Fallback ke endpoint server asli Anda jika NTP gagal
   HTTPClient http;
   http.begin(String(SERVER_URL) + "/api/v1/time");
   int code = http.GET();
@@ -74,12 +98,13 @@ bool syncServerTime() {
         timeOffsetSec = srv - (int64_t)(millis() / 1000);
         timeSynced = true;
         http.end();
-        Serial.printf("[TIME] Sinkronisasi UTC OK: %lld\n", (long long)srv);
+        Serial.printf("[TIME] Sinkronisasi Server UTC OK: %lld\n", (long long)srv);
         return true;
       }
     }
   }
   http.end();
+  Serial.println("[TIME] Gagal total sinkronisasi waktu!");
   return false;
 }
 
