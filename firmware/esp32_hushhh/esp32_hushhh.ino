@@ -2,7 +2,7 @@
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <math.h>
-#include <time.h> // Library waktu bawaan ESP32
+#include <time.h>
 #include "config.h"
 
 Preferences prefs;
@@ -37,7 +37,8 @@ float measureAmplitudePin(int pin) {
     int raw = analogRead(pin);
     if (raw < minRaw) minRaw = raw;
     if (raw > maxRaw) maxRaw = raw;
-    delayMicroseconds(100);
+    // DIPERCEPAT: Dari 200 us menjadi 20 us agar pembacaan gelombang jauh lebih cepat & responsif
+    delayMicroseconds(20); 
   }
   int span = maxRaw - minRaw;
   return span < 1 ? 1.0f : (float)span;
@@ -64,7 +65,6 @@ float estimateDbPin(int idx, float amp) {
 bool syncServerTime() {
   if (WiFi.status() != WL_CONNECTED) return false;
 
-  // 1. Coba sinkronisasi menggunakan NTP bawaan (pool.ntp.org, zona waktu UTC 0)
   configTime(0, 0, "pool.ntp.org", "time.nist.gov");
   Serial.print("[TIME] Menunggu sinkronisasi NTP");
   
@@ -85,27 +85,31 @@ bool syncServerTime() {
   }
   Serial.println("\n[TIME] NTP gagal, mencoba fallback ke endpoint server...");
 
-  // 2. Fallback ke endpoint server asli Anda jika NTP gagal
   HTTPClient http;
-  http.begin(String(SERVER_URL) + "/api/v1/time");
-  int code = http.GET();
-  if (code == 200) {
-    String body = http.getString();
-    int idx = body.indexOf("\"server_time_utc\":");
-    if (idx >= 0) {
-      int64_t srv = atoll(body.substring(idx + 18).c_str());
-      if (srv > 1700000000LL) {
-        timeOffsetSec = srv - (int64_t)(millis() / 1000);
-        timeSynced = true;
-        http.end();
-        Serial.printf("[TIME] Sinkronisasi Server UTC OK: %lld\n", (long long)srv);
-        return true;
+  bool success = false;
+
+  if (http.begin(String(SERVER_URL) + "/api/v1/time")) {
+    int code = http.GET();
+    if (code == 200) {
+      String body = http.getString();
+      int idx = body.indexOf("\"server_time_utc\":");
+      if (idx >= 0) {
+        int64_t srv = atoll(body.substring(idx + 18).c_str());
+        if (srv > 1700000000LL) {
+          timeOffsetSec = srv - (int64_t)(millis() / 1000);
+          timeSynced = true;
+          Serial.printf("[TIME] Sinkronisasi Server UTC OK: %lld\n", (long long)srv);
+          success = true;
+        }
       }
     }
+    http.end();
   }
-  http.end();
-  Serial.println("[TIME] Gagal total sinkronisasi waktu!");
-  return false;
+
+  if (!success) {
+    Serial.println("[TIME] Gagal total sinkronisasi waktu!");
+  }
+  return success;
 }
 
 void saveCalibration(float targetDb, float amp) {
@@ -163,35 +167,46 @@ void sendDbToServer(float dbRaw, float dbVal) {
     "\"sensors\":" + sensorsJson +
     "}";
 
-  HTTPClient http;
-  http.begin(String(SERVER_URL) + "/api/v1/ingest");
-  http.addHeader("Content-Type", "application/json");
-  http.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
-
-  int code = http.POST(json);
-  if (code > 0) {
-    String body = http.getString();
-    bool ledOn = body.indexOf("\"led_on\": true") >= 0 || body.indexOf("\"led_on\":true") >= 0;
-    digitalWrite(LED_ACTUATOR_PIN, ledOn ? HIGH : LOW);
-    int calIdx = body.indexOf("\"cal_target_db\":");
-    if (calIdx >= 0) {
-      float targetDb = body.substring(calIdx + 16).toFloat();
-      if (targetDb >= 30.0f && targetDb <= 120.0f) {
-        float amp = measureAmplitudeAvg();
-        saveCalibration(targetDb, amp);
-        for (int i = 0; i < MIC_COUNT; i++) {
-          dbSmoothPin[i] = targetDb;
-          smoothInitPin[i] = true;
-        }
-        Serial.printf("[CAL-REMOTE] Terkalibrasi dari server: %.1f dB (Amp=%.0f)\n", targetDb, amp);
-      }
-    }
-    Serial.printf("[OK %d] dB_raw=%.1f | dB_kirim=%.1f | LED=%s\n",
-                  code, dbRaw, dbVal, ledOn ? "ON" : "OFF");
-  } else {
-    Serial.printf("[ERR %d] Gagal kirim ke server: %s\n", code, http.errorToString(code).c_str());
+  Serial.print("[SENSOR DETAILS] ");
+  for (int i = 0; i < MIC_COUNT; i++) {
+    float pinDb = smoothInitPin[i] ? dbSmoothPin[i] : dbVal;
+    Serial.printf("Pin %d = %.1f dB", MIC_PINS[i], pinDb);
+    if (i < MIC_COUNT - 1) Serial.print(" | ");
   }
-  http.end();
+  Serial.println();
+
+  HTTPClient http;
+  if (http.begin(String(SERVER_URL) + "/api/v1/ingest")) {
+    http.addHeader("Content-Type", "application/json");
+    http.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
+
+    int code = http.POST(json);
+    if (code > 0) {
+      String body = http.getString();
+      bool ledOn = body.indexOf("\"led_on\": true") >= 0 || body.indexOf("\"led_on\":true") >= 0;
+      digitalWrite(LED_ACTUATOR_PIN, ledOn ? HIGH : LOW);
+      int calIdx = body.indexOf("\"cal_target_db\":");
+      if (calIdx >= 0) {
+        float targetDb = body.substring(calIdx + 16).toFloat();
+        if (targetDb >= 30.0f && targetDb <= 120.0f) {
+          float amp = measureAmplitudeAvg();
+          saveCalibration(targetDb, amp);
+          for (int i = 0; i < MIC_COUNT; i++) {
+            dbSmoothPin[i] = targetDb;
+            smoothInitPin[i] = true;
+          }
+          Serial.printf("[CAL-REMOTE] Terkalibrasi dari server: %.1f dB (Amp=%.0f)\n", targetDb, amp);
+        }
+      }
+      Serial.printf("[OK %d] dB_raw=%.1f | dB_kirim=%.1f | LED=%s\n",
+                    code, dbRaw, dbVal, ledOn ? "ON" : "OFF");
+    } else {
+      Serial.printf("[ERR %d] Gagal kirim ke server: %s\n", code, http.errorToString(code).c_str());
+    }
+    http.end(); 
+  } else {
+    Serial.println("[ERR] Gagal menginisialisasi HTTPClient begin()");
+  }
 }
 
 void setup() {
@@ -243,7 +258,8 @@ void loop() {
   static float lastDbRaw = 40.0f;
   unsigned long now = millis();
 
-  if (now - lastSampleMs >= 200) {
+  // DIPERCEPAT: Dari 200 ms menjadi 50 ms agar sampling suara mendeteksi perubahan jauh lebih cepat
+  if (now - lastSampleMs >= 50) {
     lastSampleMs = now;
     float sumDb = 0.0f;
     for (int i = 0; i < MIC_COUNT; i++) {
