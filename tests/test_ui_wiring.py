@@ -1046,3 +1046,37 @@ def test_dark_mode_no_flash_head_script():
         client.post('/login', data={'username': 'admin', 'password': 'admin123'})
         dash_html = client.get('/dashboard').get_data(as_text=True)
         assert dash_html.index('js/theme-init.js') < dash_html.index('css/main.css')
+
+
+def test_polling_preserves_dirty_inputs_across_forms():
+    """Pastikan polling refreshMainPartial menyimpan dan mengembalikan input dirty di semua halaman form."""
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User.query.filter_by(username='admin').first()
+        if not admin:
+            admin = User(username='admin', role='admin')
+            admin.set_password('admin123')
+            db.session.add(admin)
+        if not Room.query.first():
+            db.session.add(Room(name='Ruang Tes Input', floor='1'))
+        db.session.commit()
+
+        client = app.test_client()
+        client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+
+        js = client.get('/frontend/js/telemetry.js').get_data(as_text=True)
+        for marker in ('getFieldKey', 'captureDirtyInputs', 'restoreDirtyInputs', 'data-dirty', 'scrollTop'):
+            assert marker in js
+
+        settings_html = client.get('/settings').get_data(as_text=True)
+        assert 'name="action" value="save_rule"' in settings_html
+        assert 'name="room_id"' in settings_html
+
+        notif_html = client.get('/notifications').get_data(as_text=True)
+        assert 'id="telegram_enabled"' in notif_html
+        assert 'id="message_template"' in notif_html
+        assert 'id="resolved_template"' in notif_html
+
+        logs_html = client.get('/logs').get_data(as_text=True)
+        assert 'id="timezone"' in logs_html

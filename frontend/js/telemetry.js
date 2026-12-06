@@ -358,6 +358,70 @@
   }
   stampInitialFlash();
 
+  function getFieldKey(el) {
+    if (!el || (!el.name && !el.id)) return '';
+    var form = el.form || el.closest('form');
+    var action = form ? (form.getAttribute('action') || '') : '';
+    var actInp = form ? form.querySelector('input[name="action"]') : null;
+    var roomInp = form ? form.querySelector('input[name="room_id"]') : null;
+    var disc = (actInp ? '|a:' + actInp.value : '') + (roomInp ? '|r:' + roomInp.value : '');
+    return action + disc + '::' + (el.name || el.id);
+  }
+
+  function captureDirtyInputs(container) {
+    var saved = [];
+    if (!container) return saved;
+    container.querySelectorAll('[data-dirty="1"]').forEach(function (el) {
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.type === 'hidden') return;
+      var key = getFieldKey(el);
+      if (!key) return;
+      var isCheck = el.type === 'checkbox' || el.type === 'radio';
+      saved.push({
+        key: key,
+        isCheck: isCheck,
+        checked: !!el.checked,
+        value: el.value,
+        scrollTop: el.tagName === 'TEXTAREA' ? el.scrollTop : 0
+      });
+    });
+    return saved;
+  }
+
+  function restoreDirtyInputs(container, saved) {
+    if (!container || !saved || !saved.length) return;
+    var byKey = {};
+    container.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (el.type === 'hidden') return;
+      var k = getFieldKey(el);
+      if (k) byKey[k] = el;
+    });
+    saved.forEach(function (item) {
+      var target = byKey[item.key];
+      if (!target) return;
+      if (item.isCheck) target.checked = item.checked;
+      else target.value = item.value;
+      if (target.tagName === 'TEXTAREA') target.scrollTop = item.scrollTop;
+      target.dataset.dirty = '1';
+    });
+  }
+
+  ['input', 'change'].forEach(function (evtName) {
+    document.addEventListener(evtName, function (e) {
+      var el = e.target;
+      if (!el || !el.closest || !el.closest('#main-content')) return;
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || el.type === 'hidden') return;
+      el.dataset.dirty = '1';
+    });
+  });
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.closest || !form.closest('#main-content')) return;
+    form.querySelectorAll('[data-dirty]').forEach(function (el) {
+      delete el.dataset.dirty;
+    });
+  });
+
   function refreshMainPartial() {
     if (hasOpenModalOrFocus()) return;
     fetch(window.location.href, { headers: { 'X-Requested-With': 'pjax' }, credentials: 'same-origin' })
@@ -370,7 +434,9 @@
         if (!nextMain || !curMain) return;
         var curFlash = curMain.querySelector('#flash-messages');
         var nextFlash = nextMain.querySelector('#flash-messages');
+        var dirtyDrafts = captureDirtyInputs(curMain);
         curMain.innerHTML = nextMain.innerHTML;
+        restoreDirtyInputs(curMain, dirtyDrafts);
         if (nextFlash) {
           var nf = curMain.querySelector('#flash-messages');
           if (nf) nf.dataset.flashTs = String(Date.now());
