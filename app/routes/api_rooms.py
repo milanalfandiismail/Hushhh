@@ -75,6 +75,7 @@ def get_room_readings(room_id):
             'name': d.name,
             'status': d.status,
             'latest_db': round(lr.db_avg, 1) if lr else None,
+            'sensors': [dict(s, type=s.get('type') or (([t.strip() for t in (d.sensor_type or '').split(',') if t.strip()] or ['KY-037'])[i] if i < len([t.strip() for t in (d.sensor_type or '').split(',') if t.strip()] or ['KY-037']) else ([t.strip() for t in (d.sensor_type or '').split(',') if t.strip()] or ['KY-037'])[-1])) for i, s in enumerate(d.last_sensors)],
             'time_str': format_dt_tz(d.last_seen, tz_name) if d.last_seen else 'N/A',
         })
 

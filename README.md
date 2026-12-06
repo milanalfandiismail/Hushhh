@@ -25,17 +25,11 @@ Copy-Item .env.example .env
 npm install
 npm run build:css
 
-# 4. Inisialisasi database SQLite WAL (seed admin, petugas1, ruang & device default)
-.\.venv\Scripts\flask --app run.py init-db
-
-# 5. (Opsional) Buat akun baru via CLI interaktif
-.\.venv\Scripts\python scripts/create_admin.py
-
-# 6. Jalankan server Flask
+# 4. Jalankan server Flask (otomatis membuat database & akun admin awal)
 .\.venv\Scripts\python run.py
 ```
 
-Akses dashboard di `http://127.0.0.1:5000/login` (default seed: `admin` / `admin123` atau `petugas1` / `petugas123`).
+Akses dashboard di `http://127.0.0.1:5000/login` (akun awal otomatis: `admin` / `admin123`; ruangan, perangkat, dan user petugas dibuat langsung melalui dashboard).
 
 ## Konfigurasi `.env` & Mode Production vs Debug
 

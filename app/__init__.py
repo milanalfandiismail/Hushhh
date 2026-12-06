@@ -95,4 +95,19 @@ def create_app(config_class=Config):
     def format_tz_filter(dt):
         return format_dt_tz(dt, AppSetting.get_val('display_timezone', 'UTC'))
 
+    if not app.config.get('TESTING'):
+        ensure_database_ready(app)
+
     return app
+
+def ensure_database_ready(app):
+    """Auto-create SQLite tables and seed only the default admin account if empty."""
+    from app.models.user import User
+    with app.app_context():
+        db.create_all()
+        if User.query.first() is None:
+            admin = User(username='admin', role='admin')
+            admin.set_password('admin123')
+            db.session.add(admin)
+            db.session.commit()
+

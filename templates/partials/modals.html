@@ -29,9 +29,16 @@
         </select>
       </div>
       <div>
-        <label for="sensor_type" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Tipe Sensor Suara</label>
-        <input type="text" id="sensor_type" name="sensor_type" placeholder="INMP441 / KY-037 / MAX9814" required
-               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider">Tipe Sensor Suara</label>
+          <button type="button" data-add-sensor-type="reg-sensor-types-list" class="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline">+ Tambah Tipe</button>
+        </div>
+        <div id="reg-sensor-types-list" class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" name="sensor_types[]" placeholder="KY-037" required
+                   class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600">
+          </div>
+        </div>
       </div>
     </div>
 
@@ -69,9 +76,16 @@
         </select>
       </div>
       <div>
-        <label for="edit_device_sensor" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Tipe Sensor Suara</label>
-        <input type="text" id="edit_device_sensor" name="sensor_type" required
-               class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider">Tipe Sensor Suara</label>
+          <button type="button" data-add-sensor-type="edit-sensor-types-list" class="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline">+ Tambah Tipe</button>
+        </div>
+        <div id="edit-sensor-types-list" class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <input type="text" name="sensor_types[]" placeholder="KY-037" required
+                   class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+          </div>
+        </div>
       </div>
     </div>
     <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">

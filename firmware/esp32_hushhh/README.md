@@ -1,9 +1,9 @@
 # Firmware ESP32 Hushhh (KY-037 ADC1 + LED Aktuator)
 
 Firmware untuk **ESP32** dengan sensor suara analog **KY-037** dan **1x LED Indikator**:
-- **Input Sensor (`MIC_PINS[]`):** mendukung 1 atau lebih pin ADC1 (`VP=36`, `VN=39`, `34`, `35`, `32`, `33`).
-- **Kalibrasi Serial & NVS:** perintah `cal <dB>` di Serial Monitor (`115200 baud`) menyimpan referensi amplitudo ke NVS (`Preferences`) agar pembacaan `dB` akurat tanpa re-upload kode.
-- **Telemetri 1 Detik:** ESP32 menghitung estimasi `db` dan mengirim `{"db", "timestamp", "seq_number", "nonce"}` ke `POST /api/v1/ingest` setiap `POLL_INTERVAL_MS` (1000 ms).
+- **Input Multi-Sensor (`MIC_PINS[]`):** mendukung 1 hingga N pin sensor secara dinamis; tiap sensor dibaca dan dikirim rinciannya (`sensors[]`), lalu dirata-ratakan di server.
+- **Kalibrasi Remote Web & Serial (NVS):** bisa dikalibrasi langsung dari halaman `/devices` di dashboard (`cal_target_db` dikirim lewat response `/api/v1/ingest`) atau lewat perintah `cal <dB>` di Serial Monitor (`115200 baud`), lalu disimpan permanen ke NVS (`Preferences`).
+- **Telemetri 1 Detik:** ESP32 menghitung estimasi dB per sensor dan mengirim `{"db", "sensors", "timestamp", "seq_number", "nonce"}` ke `POST /api/v1/ingest` setiap `POLL_INTERVAL_MS` (1000 ms).
 - **Output Aktuator (`LED_ACTUATOR_PIN`):** `GPIO2` mengikuti nilai `led_on` dari respons server (`AUTO` / `ON` / `OFF`).
 
 ## Langkah Cepat

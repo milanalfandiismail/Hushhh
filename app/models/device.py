@@ -1,3 +1,4 @@
+import json
 import secrets
 import hashlib
 from datetime import datetime, timezone
@@ -15,6 +16,9 @@ class Device(db.Model):
     status = db.Column(db.String(16), default='OFFLINE', nullable=False)
     actuator_mode = db.Column(db.String(8), default='AUTO', nullable=False)
     db_offset = db.Column(db.Float, default=95.0, nullable=False)  # 'ONLINE', 'OFFLINE', 'ANOMALY'
+    pending_cal_db = db.Column(db.Float, nullable=True)
+    last_cal_db = db.Column(db.Float, nullable=True)
+    last_sensors_json = db.Column(db.Text, nullable=True)
     last_seen = db.Column(db.DateTime, nullable=True)
     last_latency_ms = db.Column(db.Integer, nullable=True)
     firmware_version = db.Column(db.String(16), default='1.0.0', nullable=False)
@@ -24,6 +28,16 @@ class Device(db.Model):
     room = db.relationship('Room', back_populates='devices')
     tokens = db.relationship('DeviceToken', back_populates='device', lazy='dynamic', cascade='all, delete-orphan')
     readings = db.relationship('Reading', back_populates='device', lazy='dynamic')
+
+    @property
+    def last_sensors(self):
+        if not self.last_sensors_json:
+            return []
+        try:
+            data = json.loads(self.last_sensors_json)
+            return data if isinstance(data, list) else []
+        except Exception:
+            return []
 
     @property
     def active_token(self):

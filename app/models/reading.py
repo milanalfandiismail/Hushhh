@@ -16,6 +16,7 @@ class Reading(db.Model):
     measured_at = db.Column(db.DateTime, nullable=False, index=True)
     received_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     ingress_path = db.Column(db.String(16), default='LAN', nullable=False) # 'LAN' or 'TUNNEL'
+    sensors_json = db.Column(db.Text, nullable=True)
 
     device = db.relationship('Device', back_populates='readings')
     room = db.relationship('Room', back_populates='readings')

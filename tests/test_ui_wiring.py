@@ -136,7 +136,7 @@ def test_plan_requirements_crud_and_clean_ui():
     assert devs.status_code == 200
     assert b'name="mac_address"' not in devs.data
     assert b'name="ingress_path"' not in devs.data
-    assert b'name="sensor_type"' in devs.data
+    assert b'name="sensor_types[]"' in devs.data
 
     client.post('/devices/register', data={'device_id': 'ESP32-TEST-1', 'device_name': 'Node 1', 'room_id': str(rid), 'sensor_type': 'KY-037'})
     with app.app_context():
@@ -893,3 +893,156 @@ def test_waspada_escalation_to_ribut_sends_telegram_notification(monkeypatch):
     assert r2.get_json()['room_status'] == 'RIBUT'
     assert len(sent_messages) == 2
     assert 'RIBUT' in sent_messages[1]
+
+
+def test_auto_init_seeds_only_admin_user(tmp_path):
+    """ensure_database_ready membuat tabel & hanya seed 1 user admin/admin123."""
+    from app import create_app, ensure_database_ready
+    from app.config import Config
+    from app.models.user import User
+    from app.models.room import Room
+    from app.models.device import Device
+
+    db_file = tmp_path / 'auto_init.sqlite'
+    class TestAutoCfg(Config):
+        TESTING = True
+        DB_PATH = str(db_file)
+        SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_file}'
+        WTF_CSRF_ENABLED = False
+        CSRF_ENABLED = False
+
+    app = create_app(TestAutoCfg)
+    ensure_database_ready(app)
+    with app.app_context():
+        users = User.query.all()
+        assert len(users) == 1
+        assert users[0].username == 'admin'
+        assert users[0].check_password('admin123')
+        assert Room.query.count() == 0
+        assert Device.query.count() == 0
+
+
+def test_multisensor_ingest_unlimited_and_remote_calibration():
+    """Multi-sensor (10 sensor tanpa batas) dirata-ratakan di server & kalibrasi remote Opsi A."""
+    import time
+    from app.models.reading import Reading
+
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User.query.filter_by(username='admin').first()
+        if not admin:
+            admin = User(username='admin', role='admin')
+            admin.set_password('admin123')
+            db.session.add(admin)
+        room = Room(name='Ruang Multi', floor=2, threshold_normal=45, threshold_warning=55, threshold_noisy=65, threshold_peak=80)
+        db.session.add(room)
+        db.session.flush()
+        dev = Device(device_code='ESP-MULTI-1', name='Multi Node', sensor_type='KY-037', room_id=room.id)
+        db.session.add(dev)
+        db.session.flush()
+        token = dev.generate_token()
+        db.session.commit()
+        dev_id = dev.id
+        room_id = room.id
+
+        client = app.test_client()
+        client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+        cal_res = client.post(f'/devices/{dev_id}/calibrate', data={'target_db': '46.5'}, follow_redirects=True)
+        assert cal_res.status_code == 200
+
+        sensors = [{'pin': 30 + i, 'label': f'S{i+1}', 'db': 40.0 + i} for i in range(10)]
+        res = client.post('/api/v1/ingest', json={
+            'timestamp': int(time.time()),
+            'seq_number': 1,
+            'nonce': 'multi10calnonce1',
+            'db': 40.0,
+            'sensors': sensors,
+        }, headers={'Authorization': f'Bearer {token}'})
+        assert res.status_code == 201
+        body = res.get_json()
+        assert body.get('cal_target_db') == 46.5
+
+        r_row = Reading.query.filter_by(device_id=dev_id).first()
+        assert r_row.db_avg == 44.5
+        assert r_row.db_peak == 49.0
+        dev_refreshed = db.session.get(Device, dev_id)
+        assert dev_refreshed.pending_cal_db is None
+        assert dev_refreshed.last_cal_db == 46.5
+        assert len(dev_refreshed.last_sensors) == 10
+
+        room_api = client.get(f'/api/v1/rooms/{room_id}/readings')
+        assert room_api.status_code == 200
+        assert len(room_api.get_json()['devices'][0]['sensors']) == 10
+
+
+def test_multiple_sensor_types_button_and_calibration_minmax_ui():
+    """Form sensor_types[] menyimpan multi-tipe, /devices tampilkan Min/Max kalibrasi, & validasi range."""
+    import time
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User.query.filter_by(username='admin').first()
+        if not admin:
+            admin = User(username='admin', role='admin')
+            admin.set_password('admin123')
+            db.session.add(admin)
+        room = Room(name='Ruang Tipe', floor=1, threshold_normal=45, threshold_warning=55, threshold_noisy=65, threshold_peak=80)
+        db.session.add(room)
+        db.session.commit()
+        room_id = room.id
+
+        client = app.test_client()
+        client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+        res_reg = client.post('/devices/register', data={
+            'device_id': 'ESP-MIX-1',
+            'device_name': 'Mixed Node',
+            'room_id': str(room_id),
+            'sensor_types[]': ['KY-037', 'MAX9814'],
+        }, follow_redirects=True)
+        assert res_reg.status_code == 200
+        dev = Device.query.filter_by(device_code='ESP-MIX-1').first()
+        assert dev.sensor_type == 'KY-037, MAX9814'
+        token = dev.generate_token()
+        db.session.commit()
+
+        assert client.post('/api/v1/ingest', json={
+            'timestamp': int(time.time()),
+            'seq_number': 1,
+            'nonce': 'mixtypesnonce01',
+            'db': 50.0,
+            'sensors': [
+                {'pin': 36, 'label': 'S1', 'db': 48.0},
+                {'pin': 39, 'label': 'S2', 'db': 52.0},
+            ],
+        }, headers={'Authorization': f'Bearer {token}'}).status_code == 201
+
+        dev_page = client.get('/devices').get_data(as_text=True)
+        assert 'Min 30.0 - Max 120.0 dB' in dev_page
+        assert 'S1 (GPIO 36) • KY-037: 48.0 dB' in dev_page
+        assert 'S2 (GPIO 39) • MAX9814: 52.0 dB' in dev_page
+
+        bad_cal = client.post(f'/devices/{dev.id}/calibrate', data={'target_db': '150.0'}, follow_redirects=True)
+        assert '30.0 - 120.0 dB' in bad_cal.get_data(as_text=True)
+        db.session.refresh(dev)
+        assert dev.pending_cal_db is None
+
+
+def test_dark_mode_no_flash_head_script():
+    """Pastikan theme-init.js dimuat di <head> sebelum CSS pada dashboard & login agar tidak flash putih."""
+    app = create_app(TestUIConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User.query.filter_by(username='admin').first()
+        if not admin:
+            admin = User(username='admin', role='admin')
+            admin.set_password('admin123')
+            db.session.add(admin)
+            db.session.commit()
+        client = app.test_client()
+        login_html = client.get('/login').get_data(as_text=True)
+        assert login_html.index('js/theme-init.js') < login_html.index('css/main.css')
+        assert client.get('/frontend/js/theme-init.js').status_code == 200
+        client.post('/login', data={'username': 'admin', 'password': 'admin123'})
+        dash_html = client.get('/dashboard').get_data(as_text=True)
+        assert dash_html.index('js/theme-init.js') < dash_html.index('css/main.css')

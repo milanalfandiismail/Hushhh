@@ -7,6 +7,7 @@
   <title>{% block title %}Dashboard Pemantauan{% endblock %} — Hushhh Acoustic Telemetry</title>
   
   {# Self-hosted local Tailwind build CSS — Zero CDN reliance #}
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-tokens.css') }}">
   

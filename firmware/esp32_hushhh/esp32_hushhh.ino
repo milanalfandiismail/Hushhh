@@ -10,6 +10,10 @@ float dbRef = 45.0f;
 bool calibrated = false;
 float dbSmooth = 40.0f;
 bool smoothInit = false;
+float dbSmoothPin[MIC_COUNT];
+bool smoothInitPin[MIC_COUNT];
+float calAmpRefPin[MIC_COUNT];
+float calDbRefPin[MIC_COUNT];
 
 int64_t timeOffsetSec = 0;
 bool timeSynced = false;
@@ -46,9 +50,11 @@ float measureAmplitudeAvg() {
   return total / (float)MIC_COUNT;
 }
 
-float estimateDb(float amp) {
-  float ratio = (amp + 1.0f) / (ampRef + 1.0f);
-  float db = dbRef + 20.0f * log10f(ratio);
+float estimateDbPin(int idx, float amp) {
+  float aRef = (idx >= 0 && idx < MIC_COUNT && calAmpRefPin[idx] > 0.0f) ? calAmpRefPin[idx] : ampRef;
+  float dRef = (idx >= 0 && idx < MIC_COUNT && calAmpRefPin[idx] > 0.0f) ? calDbRefPin[idx] : dbRef;
+  float ratio = (amp + 1.0f) / (aRef + 1.0f);
+  float db = dRef + 20.0f * log10f(ratio);
   if (db < 30.0f) db = 30.0f;
   if (db > 120.0f) db = 120.0f;
   return db;
@@ -87,6 +93,17 @@ void saveCalibration(float targetDb, float amp) {
   prefs.putFloat("ampRef", ampRef);
   prefs.putFloat("dbRef", dbRef);
   prefs.putBool("cal", true);
+  for (int i = 0; i < MIC_COUNT; i++) {
+    float pAmp = measureAmplitudePin(MIC_PINS[i]);
+    calAmpRefPin[i] = pAmp;
+    calDbRefPin[i] = targetDb;
+    dbSmoothPin[i] = targetDb;
+    smoothInitPin[i] = true;
+    String ka = "amp_" + String(i);
+    String kd = "db_" + String(i);
+    prefs.putFloat(ka.c_str(), pAmp);
+    prefs.putFloat(kd.c_str(), targetDb);
+  }
   prefs.end();
 }
 
@@ -105,11 +122,20 @@ void sendDbToServer(float dbRaw, float dbVal) {
   }
   int64_t ts = timeOffsetSec + (int64_t)(millis() / 1000);
 
+  String sensorsJson = "[";
+  for (int i = 0; i < MIC_COUNT; i++) {
+    if (i > 0) sensorsJson += ",";
+    float pinDb = smoothInitPin[i] ? dbSmoothPin[i] : dbVal;
+    sensorsJson += "{\"pin\":" + String(MIC_PINS[i]) + ",\"label\":\"S" + String(i + 1) + "\",\"db\":" + String(pinDb, 1) + "}";
+  }
+  sensorsJson += "]";
+
   String json = "{"
     "\"timestamp\":" + String((long)ts) + ","
     "\"seq_number\":" + String(seqNum++) + ","
     "\"nonce\":\"" + makeNonce() + "\","
-    "\"db\":" + String(dbVal, 1) +
+    "\"db\":" + String(dbVal, 1) + ","
+    "\"sensors\":" + sensorsJson +
     "}";
 
   HTTPClient http;
@@ -122,6 +148,19 @@ void sendDbToServer(float dbRaw, float dbVal) {
     String body = http.getString();
     bool ledOn = body.indexOf("\"led_on\": true") >= 0 || body.indexOf("\"led_on\":true") >= 0;
     digitalWrite(LED_ACTUATOR_PIN, ledOn ? HIGH : LOW);
+    int calIdx = body.indexOf("\"cal_target_db\":");
+    if (calIdx >= 0) {
+      float targetDb = body.substring(calIdx + 16).toFloat();
+      if (targetDb >= 30.0f && targetDb <= 120.0f) {
+        float amp = measureAmplitudeAvg();
+        saveCalibration(targetDb, amp);
+        for (int i = 0; i < MIC_COUNT; i++) {
+          dbSmoothPin[i] = targetDb;
+          smoothInitPin[i] = true;
+        }
+        Serial.printf("[CAL-REMOTE] Terkalibrasi dari server: %.1f dB (Amp=%.0f)\n", targetDb, amp);
+      }
+    }
     Serial.printf("[OK %d] dB_raw=%.1f | dB_kirim=%.1f | LED=%s\n",
                   code, dbRaw, dbVal, ledOn ? "ON" : "OFF");
   } else {
@@ -181,8 +220,19 @@ void loop() {
 
   if (now - lastSampleMs >= 200) {
     lastSampleMs = now;
-    float amp = measureAmplitudeAvg();
-    lastDbRaw = estimateDb(amp);
+    float sumDb = 0.0f;
+    for (int i = 0; i < MIC_COUNT; i++) {
+      float pAmp = measureAmplitudePin(MIC_PINS[i]);
+      float pDb = estimateDbPin(i, pAmp);
+      if (!smoothInitPin[i]) {
+        dbSmoothPin[i] = pDb;
+        smoothInitPin[i] = true;
+      } else {
+        dbSmoothPin[i] = SMOOTHING_ALPHA * pDb + (1.0f - SMOOTHING_ALPHA) * dbSmoothPin[i];
+      }
+      sumDb += dbSmoothPin[i];
+    }
+    lastDbRaw = sumDb / (float)MIC_COUNT;
     if (!smoothInit) {
       dbSmooth = lastDbRaw;
       smoothInit = true;

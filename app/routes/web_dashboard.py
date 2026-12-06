@@ -14,6 +14,26 @@ from app.extensions import db
 bp = Blueprint('web_dashboard', __name__)
 
 
+def _parse_sensor_types_from_form():
+    items = [v.strip() for v in request.form.getlist('sensor_types[]') if v and v.strip()]
+    if not items:
+        single = (request.form.get('sensor_type') or '').strip()
+        if single:
+            items = [p.strip() for p in single.split(',') if p.strip()]
+    return ', '.join(items) if items else 'KY-037'
+
+
+def _enrich_sensors(sensors, device_sensor_type):
+    types = [t.strip() for t in (device_sensor_type or '').split(',') if t.strip()] or ['KY-037']
+    out = []
+    for idx, s in enumerate(sensors or []):
+        item = dict(s)
+        if not item.get('type'):
+            item['type'] = types[idx] if idx < len(types) else types[-1]
+        out.append(item)
+    return out
+
+
 def _audit(action, details=''):
     uid = current_user.id if current_user and current_user.is_authenticated else None
     db.session.add(AuditLog(
@@ -100,6 +120,7 @@ def room_detail(room_id):
             'name': d.name,
             'status': d.status,
             'latest_db': round(lr.db_avg, 1) if lr else None,
+            'sensors': _enrich_sensors(d.last_sensors, d.sensor_type),
             'last_seen': d.last_seen,
         })
     formatted_readings = [{
@@ -194,10 +215,12 @@ def devices():
     all_devices = Device.query.all()
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
     latest_db_map = {}
+    sensors_map = {}
     for d in all_devices:
         lr = Reading.query.filter_by(device_id=d.id).order_by(Reading.measured_at.desc()).first()
         latest_db_map[d.id] = round(lr.db_avg, 1) if lr else None
-    return render_template('devices.html', devices=all_devices, latest_db_map=latest_db_map, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
+        sensors_map[d.id] = _enrich_sensors(d.last_sensors, d.sensor_type)
+    return render_template('devices.html', devices=all_devices, latest_db_map=latest_db_map, sensors_map=sensors_map, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
 
 
 @bp.route('/devices/register', methods=['POST'])
@@ -206,7 +229,7 @@ def register_device_web():
     device_code = (request.form.get('device_id') or '').strip()
     name = (request.form.get('device_name') or '').strip() or f"Node {device_code}"
     room_id = request.form.get('room_id')
-    sensor_type = (request.form.get('sensor_type') or '').strip() or 'INMP441'
+    sensor_type = _parse_sensor_types_from_form()
     if device_code and not Device.query.filter_by(device_code=device_code).first():
         dev = Device(
             device_code=device_code,
@@ -236,14 +259,31 @@ def edit_device_web(device_id):
             dev.name = name
         room_id = request.form.get('room_id')
         dev.room_id = int(room_id) if room_id and room_id.isdigit() else None
-        sensor_type = (request.form.get('sensor_type') or '').strip()
-        if sensor_type:
-            dev.sensor_type = sensor_type
+        dev.sensor_type = _parse_sensor_types_from_form()
         _audit('DEVICE_EDIT', f'Ubah perangkat {dev.device_code}')
         db.session.commit()
         flash(f'Perangkat {dev.device_code} berhasil diperbarui.', 'success')
     return redirect(url_for('web_dashboard.devices'))
 
+
+
+@bp.route('/devices/<int:device_id>/calibrate', methods=['POST'])
+@login_required
+def calibrate_device_web(device_id):
+    """Antrekan target kalibrasi dB remote ke ESP32 (Opsi A)."""
+    dev = db.session.get(Device, device_id)
+    if dev:
+        try:
+            target_db = round(float(request.form.get('target_db')), 1)
+            if not (30.0 <= target_db <= 120.0):
+                raise ValueError('range')
+            dev.pending_cal_db = target_db
+            _audit('DEVICE_CALIBRATE_QUEUE', f'{dev.device_code} cal_target_db={target_db}')
+            db.session.commit()
+            flash(f'Kalibrasi {dev.device_code} ke {target_db} dB dijadwalkan (akan diterapkan ESP32).', 'success')
+        except (TypeError, ValueError):
+            flash('Nilai target kalibrasi harus antara 30.0 - 120.0 dB.', 'error')
+    return redirect(url_for('web_dashboard.devices'))
 
 
 @bp.route('/devices/<int:device_id>/offset', methods=['POST'])

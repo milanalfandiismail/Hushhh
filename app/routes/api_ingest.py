@@ -1,3 +1,4 @@
+import json
 import math
 import time
 from datetime import datetime, timezone
@@ -78,7 +79,33 @@ def ingest(device):
         seq = item.get('seq_number')
         nonce = item.get('nonce')
         offset = float(getattr(device, 'db_offset', 95.0) or 95.0)
-        if 'channels' in item:
+        sensors_payload = None
+        if isinstance(item.get('sensors'), list) and len(item.get('sensors')) >= 1:
+            parsed_sensors = []
+            for idx_s, s in enumerate(item.get('sensors')):
+                if not isinstance(s, dict) or s.get('db') is None:
+                    parsed_sensors = []
+                    break
+                try:
+                    s_db = round(float(s.get('db')), 1)
+                except (TypeError, ValueError):
+                    parsed_sensors = []
+                    break
+                if not (30.0 <= s_db <= 120.0):
+                    parsed_sensors = []
+                    break
+                parsed_sensors.append({
+                    'pin': s.get('pin'),
+                    'label': str(s.get('label') or f'S{idx_s + 1}')[:24],
+                    'db': s_db,
+                })
+            if not parsed_sensors:
+                continue
+            s_vals = [x['db'] for x in parsed_sensors]
+            db_avg = round(sum(s_vals) / len(s_vals), 1)
+            db_peak = round(max(s_vals), 1)
+            sensors_payload = json.dumps(parsed_sensors)
+        elif 'channels' in item:
             conv = _channels_to_db(item.get('channels'), offset)
             if not conv:
                 continue
@@ -120,9 +147,12 @@ def ingest(device):
             seq_number=int(seq),
             nonce=str(nonce),
             measured_at=datetime.fromtimestamp(int(ts), tz=timezone.utc),
-            ingress_path=ingress
+            ingress_path=ingress,
+            sensors_json=sensors_payload,
         )
         db.session.add(reading)
+        if sensors_payload is not None:
+            device.last_sensors_json = sensors_payload
         saved_count += 1
 
         # Run Classifier on Room
@@ -142,6 +172,10 @@ def ingest(device):
     hb_data = request.get_json(silent=True) or {}
     if hb_data.get('latency_ms') is not None:
         device.last_latency_ms = int(hb_data['latency_ms'])
+    cal_target_db = device.pending_cal_db
+    if cal_target_db is not None:
+        device.last_cal_db = float(cal_target_db)
+        device.pending_cal_db = None
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
@@ -166,7 +200,8 @@ def ingest(device):
         'room_status': eval_result.get('status') if eval_result else None,
         'actuator_mode': mode,
         'led_on': led_on,
-        'warning_db': warn_db
+        'warning_db': warn_db,
+        **({'cal_target_db': float(cal_target_db)} if cal_target_db is not None else {})
     }), 201
 
 @bp.route('/devices/heartbeat', methods=['POST'])

@@ -111,6 +111,42 @@
       "startedAt": null,
       "completedAt": "2026-11-30T14:39:32.576Z",
       "swarmId": "swarm-1796049423538-hc39pv"
+    },
+    "task-swarm-1796472658529": {
+      "id": "task-swarm-1796472658529",
+      "name": "Swarm 100 Execution: Understand Hushhh project structure and files",
+      "status": "completed",
+      "agentsCount": 100,
+      "filesProcessed": 1516,
+      "durationMs": 208,
+      "completedAt": "2026-12-05T12:10:58.529Z"
+    },
+    "task-swarm-1796472665352": {
+      "id": "task-swarm-1796472665352",
+      "name": "Swarm 100 Execution: Map Hushhh core files (app, firmware, frontend, templates, tests, docs)",
+      "status": "completed",
+      "agentsCount": 100,
+      "filesProcessed": 1477,
+      "durationMs": 45,
+      "completedAt": "2026-12-05T12:11:05.352Z"
+    },
+    "task-swarm-1796472912757": {
+      "id": "task-swarm-1796472912757",
+      "name": "Swarm 100 Execution: Check sensors, actuators, telegram, remote control, and credentials in Hushhh",
+      "status": "completed",
+      "agentsCount": 100,
+      "filesProcessed": 1441,
+      "durationMs": 34,
+      "completedAt": "2026-12-05T12:15:12.757Z"
+    },
+    "task-swarm-1796478644763": {
+      "id": "task-swarm-1796478644763",
+      "name": "Swarm 100 Execution: Full Codebase Execution",
+      "status": "completed",
+      "agentsCount": 100,
+      "filesProcessed": 52,
+      "durationMs": 7,
+      "completedAt": "2026-12-05T13:50:44.763Z"
     }
   },
   "version": "3.0.0"

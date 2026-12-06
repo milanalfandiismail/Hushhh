@@ -38,6 +38,53 @@
       return;
     }
 
+  function buildSensorTypeRow(val, removable) {
+    var row = document.createElement('div');
+    row.className = 'flex items-center gap-1.5';
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.name = 'sensor_types[]';
+    inp.placeholder = 'KY-037';
+    inp.required = true;
+    inp.value = val || '';
+    inp.className = 'w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-blue-600';
+    row.appendChild(inp);
+    if (removable) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-remove-sensor-type', '1');
+      btn.className = 'px-2 py-2 text-xs font-bold text-red-600 dark:text-red-400 border border-slate-300 dark:border-zinc-700 rounded hover:bg-red-50 dark:hover:bg-red-950/50';
+      btn.textContent = '×';
+      row.appendChild(btn);
+    }
+    return row;
+  }
+
+  function setSensorTypeRows(containerId, csv) {
+    var box = document.getElementById(containerId);
+    if (!box) return;
+    var parts = String(csv || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) parts = [''];
+    box.innerHTML = '';
+    parts.forEach(function (val, idx) {
+      box.appendChild(buildSensorTypeRow(val, idx > 0));
+    });
+  }
+
+    var addTypeBtn = e.target.closest('[data-add-sensor-type]');
+    if (addTypeBtn) {
+      var listEl = document.getElementById(addTypeBtn.getAttribute('data-add-sensor-type'));
+      if (listEl) listEl.appendChild(buildSensorTypeRow('', true));
+      return;
+    }
+    var remTypeBtn = e.target.closest('[data-remove-sensor-type]');
+    if (remTypeBtn) {
+      var listParent = remTypeBtn.closest('#reg-sensor-types-list, #edit-sensor-types-list');
+      var rowEl = remTypeBtn.parentElement;
+      if (listParent && listParent.children.length > 1 && rowEl) rowEl.remove();
+      return;
+    }
+
     var editDev = e.target.closest('[data-edit-device]');
     if (editDev) {
       var dform = document.getElementById('form-edit-device');
@@ -45,7 +92,7 @@
         dform.action = '/devices/' + editDev.getAttribute('data-edit-device') + '/edit';
         document.getElementById('edit_device_name').value = editDev.getAttribute('data-device-name') || '';
         document.getElementById('edit_device_room').value = editDev.getAttribute('data-device-room') || '';
-        document.getElementById('edit_device_sensor').value = editDev.getAttribute('data-device-sensor') || '';
+        setSensorTypeRows('edit-sensor-types-list', editDev.getAttribute('data-device-sensor') || 'KY-037');
         window.openModal('modal-device-edit');
       }
       return;
@@ -150,6 +197,7 @@
       f.reset();
       if (f.id === 'form-room') f.action = '/rooms/create';
       if (f.id === 'form-device') f.action = '/devices/register';
+      if (f.id === 'form-register-device') setSensorTypeRows('reg-sensor-types-list', '');
       if (f.id === 'form-user') {
         f.action = '/users/create';
         var uname = document.getElementById('user_username');
@@ -256,9 +304,16 @@
           } else {
             devGrid.innerHTML = payload.devices.map(function (d) {
               var dbTxt = d.latest_db !== null && d.latest_db !== undefined ? Number(d.latest_db).toFixed(1) + ' dB' : '--.- dB';
-              return '<div class="p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 flex items-center justify-between gap-3">' +
-                '<div><div class="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">' + d.device_code + '</div><div class="text-[11px] text-slate-500 dark:text-zinc-400">' + d.name + ' • ' + d.status + '</div></div>' +
-                '<div class="text-right"><div class="font-mono text-sm font-bold text-blue-700 dark:text-blue-400">' + dbTxt + '</div><div class="font-mono text-[10px] text-slate-400 dark:text-zinc-500">' + (d.time_str || 'N/A') + '</div></div>' +
+              var sList = Array.isArray(d.sensors) ? d.sensors : [];
+              var pills = sList.length ? '<div class="flex flex-wrap gap-1">' + sList.map(function (s) {
+                var st = s.type ? ' • ' + s.type : '';
+                return '<span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300">' + (s.label || 'S') + st + ': ' + Number(s.db).toFixed(1) + ' dB</span>';
+              }).join('') + '</div>' : '';
+              return '<div class="p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-2">' +
+                '<div class="flex items-center justify-between gap-3">' +
+                  '<div><div class="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">' + d.device_code + ' <span class="text-[10px] font-normal text-blue-600 dark:text-blue-400">(' + sList.length + ' sensor)</span></div><div class="text-[11px] text-slate-500 dark:text-zinc-400">' + d.name + ' • ' + d.status + '</div></div>' +
+                  '<div class="text-right"><div class="font-mono text-sm font-bold text-blue-700 dark:text-blue-400">' + dbTxt + '</div><div class="font-mono text-[10px] text-slate-400 dark:text-zinc-500">' + (d.time_str || 'N/A') + '</div></div>' +
+                '</div>' + pills +
               '</div>';
             }).join('');
           }
