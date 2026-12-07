@@ -5,6 +5,13 @@
 #include <time.h>
 #include "config.h"
 
+#ifndef SPEAKER_MODE
+#define SPEAKER_MODE 0
+#endif
+#if SPEAKER_MODE == 2
+#include <driver/i2s.h>
+#endif
+
 Preferences prefs;
 float ampRef = 40.0f;
 float dbRef = 45.0f;
@@ -145,6 +152,124 @@ void loadCalibration() {
   prefs.end();
 }
 
+void playTtsFromServer(const String& ttsPath) {
+#if SPEAKER_MODE == 0
+  (void)ttsPath;
+  return;
+#else
+  if (ttsPath.length() == 0) return;
+  HTTPClient ttsHttp;
+  if (!ttsHttp.begin(String(SERVER_URL) + ttsPath)) {
+    Serial.println("[TTS] Gagal init HTTPClient");
+    return;
+  }
+  ttsHttp.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
+  int code = ttsHttp.GET();
+  if (code != 200) {
+    Serial.print("[TTS] HTTP gagal ambil audio: ");
+    Serial.println(code);
+    ttsHttp.end();
+    return;
+  }
+
+  WiFiClient* stream = ttsHttp.getStreamPtr();
+  int totalLen = ttsHttp.getSize();
+  uint8_t hdr[44];
+  int got = 0;
+  unsigned long waitStart = millis();
+  while (got < 44 && (millis() - waitStart) < 3000) {
+    int avail = stream->available();
+    if (avail > 0) {
+      int r = stream->readBytes(hdr + got, 44 - got);
+      got += r;
+    } else if (!ttsHttp.connected()) {
+      break;
+    } else {
+      delay(1);
+    }
+  }
+  if (got < 44 || hdr[0] != 'R' || hdr[1] != 'I' || hdr[2] != 'F' || hdr[3] != 'F') {
+    Serial.println("[TTS] Header WAV tidak valid");
+    ttsHttp.end();
+    return;
+  }
+
+  uint32_t sampleRate = (uint32_t)hdr[24] | ((uint32_t)hdr[25] << 8) | ((uint32_t)hdr[26] << 16) | ((uint32_t)hdr[27] << 24);
+  if (sampleRate < 8000 || sampleRate > 48000) sampleRate = 16000;
+  uint16_t bitsPerSample = (uint16_t)hdr[34] | ((uint16_t)hdr[35] << 8);
+  if (bitsPerSample != 16) {
+    Serial.print("[TTS] Unsupported bits=");
+    Serial.println(bitsPerSample);
+    ttsHttp.end();
+    return;
+  }
+
+#if SPEAKER_MODE == 2
+  i2s_config_t i2s_cfg = {
+    .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX),
+    .sample_rate = sampleRate,
+    .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
+    .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
+    .communication_format = I2S_COMM_FORMAT_STAND_I2S,
+    .intr_alloc_flags = 0,
+    .dma_buf_count = 8,
+    .dma_buf_len = 256,
+    .use_apll = false,
+    .tx_desc_auto_clear = true
+  };
+  i2s_pin_config_t pin_cfg = {
+    .bck_io_num = SPEAKER_I2S_BCLK,
+    .ws_io_num = SPEAKER_I2S_LRC,
+    .data_out_num = SPEAKER_I2S_DOUT,
+    .data_in_num = I2S_PIN_NO_CHANGE
+  };
+  i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
+  i2s_set_pin(I2S_NUM_0, &pin_cfg);
+#endif
+
+  uint8_t buf[512];
+  uint32_t usPerSample = 1000000UL / sampleRate;
+  int remaining = (totalLen > 44) ? (totalLen - 44) : 0x7fffffff;
+  unsigned long lastDataMs = millis();
+  while (remaining > 0 && (millis() - lastDataMs) < 2000) {
+    int avail = stream->available();
+    if (avail > 0) {
+      int toRead = avail < (int)sizeof(buf) ? avail : (int)sizeof(buf);
+      if (toRead > remaining) toRead = remaining;
+      int n = stream->readBytes(buf, toRead);
+      if (n <= 0) break;
+      remaining -= n;
+      lastDataMs = millis();
+#if SPEAKER_MODE == 1
+      for (int i = 0; i + 1 < n; i += 2) {
+        int16_t s16 = (int16_t)((uint16_t)buf[i] | ((uint16_t)buf[i + 1] << 8));
+        uint8_t u8 = (uint8_t)(((int32_t)s16 + 32768) >> 8);
+        dacWrite(SPEAKER_DAC_PIN, u8);
+        delayMicroseconds(usPerSample);
+      }
+#elif SPEAKER_MODE == 2
+      size_t written = 0;
+      i2s_write(I2S_NUM_0, buf, n, &written, portMAX_DELAY);
+#endif
+    } else if (!ttsHttp.connected()) {
+      break;
+    } else {
+      delay(1);
+    }
+  }
+
+#if SPEAKER_MODE == 1
+  dacWrite(SPEAKER_DAC_PIN, 128);
+#elif SPEAKER_MODE == 2
+  i2s_zero_dma_buffer(I2S_NUM_0);
+  i2s_driver_uninstall(I2S_NUM_0);
+#endif
+  ttsHttp.end();
+  Serial.print("[TTS] Selesai putar ");
+  Serial.println(ttsPath);
+#endif
+}
+
 void sendDbToServer(float dbRaw, float dbVal) {
   if (!timeSynced && !syncServerTime()) {
     Serial.println("[WARN] Waktu belum sinkron, lewati kirim.");
@@ -206,6 +331,21 @@ void sendDbToServer(float dbRaw, float dbVal) {
       }
       Serial.printf("[OK %d] dB_raw=%.1f | dB_kirim=%.1f | LED=%s\n",
                     code, dbRaw, dbVal, ledOn ? "ON" : "OFF");
+      String ttsUrl = "";
+      int ttsIdx = body.indexOf("\"tts_url\"");
+      if (ttsIdx >= 0) {
+        int colonIdx = body.indexOf(':', ttsIdx);
+        int q1 = body.indexOf('"', colonIdx + 1);
+        int q2 = body.indexOf('"', q1 + 1);
+        if (q1 >= 0 && q2 > q1) {
+          ttsUrl = body.substring(q1 + 1, q2);
+        }
+      }
+      http.end();
+      if (ttsUrl.length() > 0) {
+        playTtsFromServer(ttsUrl);
+      }
+      return;
     } else {
       Serial.printf("[ERR %d] Gagal kirim ke server: %s\n", code, http.errorToString(code).c_str());
     }
