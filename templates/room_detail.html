@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
       <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
         <span class="text-xs text-slate-500 dark:text-zinc-400 uppercase">Rata-rata (Leq {{ leq_window_seconds|default(5) }}s)</span>
         <p class="text-2xl font-mono font-bold text-slate-900 dark:text-zinc-100 mt-1"><span id="room-avg-db">{{ leq_30s if leq_30s is defined else '--.-' }}</span> dB</p>
@@ -44,7 +44,7 @@
       <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100 mb-3">Perangkat di Ruangan Ini</h3>
       <div id="room-devices-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {% for d in device_cards %}
-          <div class="p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-2">
+          <div class="p-2 sm:p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-2">
             <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">{{ d.device_code }} <span class="text-[10px] font-normal text-blue-600 dark:text-blue-400">({{ d.sensors|length }} sensor)</span></div>
@@ -69,7 +69,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
       <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
         <span class="text-xs text-slate-500 dark:text-zinc-400 uppercase">Ambang Normal</span>
         <p class="text-xl font-mono font-bold text-slate-900 dark:text-zinc-100 mt-1">{{ room.threshold_normal }} dB</p>
@@ -97,21 +97,21 @@
       <div class="p-4 border-b border-slate-200 dark:border-zinc-800">
         <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">Riwayat Pengukuran Terakhir</h3>
       </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
+      <div class="sm:overflow-x-auto">
+        <table class="w-full text-left text-[11px] sm:text-xs break-words">
           <thead class="bg-slate-50 dark:bg-zinc-950 text-xs text-slate-500 dark:text-zinc-400 uppercase">
             <tr>
-              <th class="p-3">Waktu</th>
-              <th class="p-3">Device</th>
-              <th class="p-3">Data Terkirim (dB)</th>
+              <th class="p-2 sm:p-3">Waktu</th>
+              <th class="p-2 sm:p-3">Device</th>
+              <th class="p-2 sm:p-3">Data Terkirim (dB)</th>
             </tr>
           </thead>
           <tbody id="room-readings-body" class="divide-y divide-slate-100 dark:divide-zinc-800">
             {% for r in readings %}
               <tr>
-                <td class="p-3 font-mono text-xs text-slate-700 dark:text-zinc-300">{{ r.time_str }}</td>
-                <td class="p-3 font-mono text-xs text-slate-600 dark:text-zinc-400">{{ r.device_code }}</td>
-                <td class="p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ r.db_avg }} dB</td>
+                <td class="p-2 sm:p-3 font-mono text-xs text-slate-700 dark:text-zinc-300">{{ r.time_str }}</td>
+                <td class="p-2 sm:p-3 font-mono text-xs text-slate-600 dark:text-zinc-400">{{ r.device_code }}</td>
+                <td class="p-2 sm:p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ r.db_avg }} dB</td>
               </tr>
             {% else %}
               <tr><td colspan="3" class="p-4 text-center text-xs text-slate-400 dark:text-zinc-500">Belum ada data pengukuran.</td></tr>
@@ -119,6 +119,7 @@
           </tbody>
         </table>
       </div>
+      {{ ui.pagination_bar(pagination, '/rooms/' ~ room.id, per_page) }}
     </div>
   {% endif %}
 </div>

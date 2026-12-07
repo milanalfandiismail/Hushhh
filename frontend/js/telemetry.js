@@ -34,15 +34,21 @@
   });
   if (backdropEl) backdropEl.addEventListener("click", function () { setSidebarOpen(false); });
 
+  function isPaginatedPath(path) {
+    return path === "/alerts" || path === "/logs" || path === "/devices" || path === "/users" || path.indexOf("/rooms/") === 0;
+  }
   function calcViewportPerPage(path) {
     var isMob = window.innerWidth < 768;
-    var rowH = path === "/alerts" ? (isMob ? 155 : 78) : 44;
-    var chrome = isMob ? 240 : 280;
-    return Math.max(4, Math.min(30, Math.floor((window.innerHeight - chrome) / rowH)));
+    if (isMob) {
+      if (path === "/alerts" || path === "/devices") return 5;
+      return Math.max(5, Math.min(7, Math.floor((window.innerHeight - 240) / 72)));
+    }
+    var rowH = path === "/alerts" ? 78 : (path === "/devices" ? 140 : 44);
+    return Math.max(4, Math.min(30, Math.floor((window.innerHeight - 280) / rowH)));
   }
   function syncViewportPerPage() {
     var path = window.location.pathname;
-    if (path !== "/alerts" && path !== "/logs") return;
+    if (!isPaginatedPath(path)) return;
     var target = calcViewportPerPage(path);
     document.cookie = "hushhh_per_page=" + target + "; path=/; max-age=86400; SameSite=Lax";
     var params = new URLSearchParams(window.location.search);
@@ -60,7 +66,7 @@
     clearTimeout(ppTimer);
     ppTimer = setTimeout(function () {
       var path = window.location.pathname;
-      if (path !== "/alerts" && path !== "/logs") return;
+      if (!isPaginatedPath(path)) return;
       var target = calcViewportPerPage(path);
       document.cookie = "hushhh_per_page=" + target + "; path=/; max-age=86400; SameSite=Lax";
       var params = new URLSearchParams(window.location.search);

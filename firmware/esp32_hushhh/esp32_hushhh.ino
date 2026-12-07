@@ -19,6 +19,7 @@ float calDbRefPin[MIC_COUNT];
 int64_t timeOffsetSec = 0;
 bool timeSynced = false;
 uint32_t seqNum = 1;
+uint32_t lastHttpLatencyMs = 0;
 unsigned long lastSampleMs = 0;
 unsigned long lastPollMs = 0;
 
@@ -164,6 +165,7 @@ void sendDbToServer(float dbRaw, float dbVal) {
     "\"seq_number\":" + String(seqNum++) + ","
     "\"nonce\":\"" + makeNonce() + "\","
     "\"db\":" + String(dbVal, 1) + ","
+    + (lastHttpLatencyMs > 0 ? ("\"latency_ms\":" + String(lastHttpLatencyMs) + ",") : String("")) +
     "\"sensors\":" + sensorsJson +
     "}";
 
@@ -180,7 +182,11 @@ void sendDbToServer(float dbRaw, float dbVal) {
     http.addHeader("Content-Type", "application/json");
     http.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
 
+    unsigned long reqStartMs = millis();
     int code = http.POST(json);
+    if (code > 0) {
+      lastHttpLatencyMs = (uint32_t)(millis() - reqStartMs);
+    }
     if (code > 0) {
       String body = http.getString();
       bool ledOn = body.indexOf("\"led_on\": true") >= 0 || body.indexOf("\"led_on\":true") >= 0;

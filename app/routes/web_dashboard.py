@@ -87,7 +87,7 @@ def dashboard():
             'leq_30s': leq,
         })
 
-    recent_alerts = AlertEvent.query.order_by(AlertEvent.started_at.desc()).limit(10).all()
+    recent_alerts = AlertEvent.query.order_by(AlertEvent.started_at.desc()).limit(5).all()
     return render_template('dashboard.html', rooms=room_data, all_rooms=rooms, alerts=recent_alerts, active_nav='dashboard')
 
 
@@ -108,7 +108,10 @@ def room_detail(room_id):
     if not room:
         return redirect(url_for('web_dashboard.rooms_index'))
     tz_name = AppSetting.get_val('display_timezone', 'UTC')
-    readings = Reading.query.filter_by(room_id=room.id).order_by(Reading.measured_at.desc()).limit(30).all()
+    page = request.args.get('page', 1, type=int)
+    per_page = _resolve_per_page(default=8)
+    pagination = Reading.query.filter_by(room_id=room.id).order_by(Reading.measured_at.desc()).paginate(page=page, per_page=per_page, error_out=False)
+    readings = pagination.items
     alerts = AlertEvent.query.filter_by(room_id=room.id).order_by(AlertEvent.started_at.desc()).limit(5).all()
     leq_30s = RuleBasedClassifier.calculate_leq_30s(room.id)
     latest_peak = RuleBasedClassifier.calculate_peak_30s(room.id) if readings else '--.-'
@@ -136,6 +139,8 @@ def room_detail(room_id):
         all_rooms=all_rooms,
         device_cards=device_cards,
         readings=formatted_readings,
+        pagination=pagination,
+        per_page=per_page,
         leq_30s=leq_30s,
         latest_peak=latest_peak,
         alerts=alerts,
@@ -231,7 +236,10 @@ def alerts():
 @bp.route('/devices')
 @login_required
 def devices():
-    all_devices = Device.query.all()
+    page = request.args.get('page', 1, type=int)
+    per_page = _resolve_per_page(default=6)
+    pagination = Device.query.order_by(Device.id).paginate(page=page, per_page=per_page, error_out=False)
+    all_devices = pagination.items
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
     latest_db_map = {}
     sensors_map = {}
@@ -239,7 +247,7 @@ def devices():
         lr = Reading.query.filter_by(device_id=d.id).order_by(Reading.measured_at.desc()).first()
         latest_db_map[d.id] = round(lr.db_avg, 1) if lr else None
         sensors_map[d.id] = _enrich_sensors(d.last_sensors, d.sensor_type)
-    return render_template('devices.html', devices=all_devices, latest_db_map=latest_db_map, sensors_map=sensors_map, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
+    return render_template('devices.html', devices=all_devices, pagination=pagination, per_page=per_page, latest_db_map=latest_db_map, sensors_map=sensors_map, rooms=all_rooms, all_rooms=all_rooms, active_nav='devices')
 
 
 @bp.route('/devices/register', methods=['POST'])
@@ -458,9 +466,11 @@ def settings():
 @login_required
 @require_role('admin')
 def users():
-    all_users = User.query.order_by(User.id).all()
+    page = request.args.get('page', 1, type=int)
+    per_page = _resolve_per_page(default=10)
+    pagination = User.query.order_by(User.id).paginate(page=page, per_page=per_page, error_out=False)
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
-    return render_template('users.html', users=all_users, all_rooms=all_rooms, active_nav='users')
+    return render_template('users.html', users=pagination.items, pagination=pagination, per_page=per_page, all_rooms=all_rooms, active_nav='users')
 
 
 @bp.route('/users/create', methods=['POST'])

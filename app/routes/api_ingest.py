@@ -185,10 +185,12 @@ def ingest(device):
                             rdev.last_tts_at = now_utc
 
     req_latency = items[0].get('latency_ms') if isinstance(items[0], dict) else None
-    device.last_latency_ms = int(req_latency) if req_latency is not None else max(1, int((time.perf_counter() - t0) * 1000))
-    hb_data = request.get_json(silent=True) or {}
-    if hb_data.get('latency_ms') is not None:
-        device.last_latency_ms = int(hb_data['latency_ms'])
+    if req_latency is None and isinstance(payload, dict):
+        req_latency = payload.get('latency_ms')
+    if isinstance(req_latency, (int, float)) and req_latency >= 0:
+        device.last_latency_ms = int(req_latency)
+    else:
+        device.last_latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
     cal_target_db = device.pending_cal_db
     if cal_target_db is not None:
         device.last_cal_db = float(cal_target_db)
@@ -235,6 +237,9 @@ def heartbeat(device):
     if not rate_limiter.is_allowed(f"hb:{device.id}", max_requests=current_app.config.get('RATE_LIMIT_HEARTBEAT', 1), window_sec=1.0):
         return jsonify({'error': 'Rate limit exceeded'}), 429
         
+    hb_data = request.get_json(silent=True) or {}
+    if isinstance(hb_data, dict) and isinstance(hb_data.get('latency_ms'), (int, float)) and hb_data.get('latency_ms') >= 0:
+        device.last_latency_ms = int(hb_data.get('latency_ms'))
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()

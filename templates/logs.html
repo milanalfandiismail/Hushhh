@@ -10,9 +10,9 @@
   </div>
 
   <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
-    <div class="overflow-x-auto">
+    <div class="sm:overflow-x-auto">
       <table class="w-full text-left text-[11px] sm:text-xs break-words">
-        <thead class="bg-slate-50 dark:bg-zinc-950 text-slate-500 dark:text-zinc-400 uppercase">
+        <thead class="hidden sm:table-header-group bg-slate-50 dark:bg-zinc-950 text-slate-500 dark:text-zinc-400 uppercase">
           <tr>
             <th class="p-2 sm:p-3">Waktu ({{ current_tz }})</th>
             <th class="p-2 sm:p-3">User</th>
@@ -21,10 +21,10 @@
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
           {% for log in logs %}
-            <tr>
-              <td class="p-2 sm:p-3 font-mono text-slate-600 dark:text-zinc-400">{{ log.time_str }}</td>
-              <td class="p-2 sm:p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ log.username }}</td>
-              <td class="p-2 sm:p-3 font-mono font-bold text-blue-700 dark:text-blue-400">{{ log.action }}</td>
+            <tr class="block sm:table-row p-3 sm:p-0">
+              <td class="block sm:table-cell py-0.5 sm:p-3 font-mono text-[11px] text-slate-500 dark:text-zinc-400">{{ log.time_str }}</td>
+              <td class="inline-block sm:table-cell py-0.5 pr-2 sm:p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ log.username }}</td>
+              <td class="inline-block sm:table-cell py-0.5 sm:p-3 font-mono font-bold text-blue-700 dark:text-blue-400">{{ log.action }}</td>
             </tr>
           {% else %}
             <tr><td colspan="3" class="p-6 text-center text-slate-400 dark:text-zinc-500">Belum ada log aktivitas.</td></tr>

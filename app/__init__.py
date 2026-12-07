@@ -36,8 +36,7 @@ def create_app(config_class=Config):
         try:
             from app.models.room import Room
             from app.models.device import Device
-            from app.models.setting import AppSetting
-            from app.services.timezone_helper import TZ_OFFSETS
+            from app.models.alert import AppSetting, TZ_OFFSETS
             return {
                 'tts_rooms': Room.query.order_by(Room.name).all(),
                 'tts_devices': Device.query.order_by(Device.device_code).all(),

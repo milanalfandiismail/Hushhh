@@ -89,7 +89,7 @@
       <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">Aliran Insiden Kebisingan Terakhir</h3>
       <a href="{{ url_for('web_dashboard.alerts') }}" class="text-xs text-blue-700 dark:text-blue-400 hover:underline">Lihat Semua Alert</a>
     </div>
-    <div class="overflow-x-auto"><table class="w-full text-left border-collapse">
+    <div class="md:overflow-x-auto"><table class="w-full text-left border-collapse">
       <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
         {% for alert in alerts %}
           {{ ui.alert_item({

@@ -4,7 +4,7 @@
 {% call ui.modal_dialog('modal-register-device', 'Registrasi Node Sensor ESP32 Baru', 'Daftarkan mikrofon IoT ke inventaris dan dapatkan secret token SHA-256') %}
   <form id="form-register-device" method="POST" action="/devices/register" class="space-y-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <div>
         <label for="device_id" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Device Serial ID</label>
         <input type="text" id="device_id" name="device_id" placeholder="ESP32-NOISE-001" required
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <div>
         <label for="room_id" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Penempatan Ruangan</label>
         <select id="room_id" name="room_id"
@@ -69,7 +69,7 @@
       <input type="text" id="edit_device_name" name="device_name" required
              class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
     </div>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <div>
         <label for="edit_device_room" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Ruangan</label>
         <select id="edit_device_room" name="room_id"
@@ -109,7 +109,7 @@
 {% call ui.modal_dialog('modal-room-create', 'Data Ruangan Perpustakaan', 'Tambah atau ubah zona ruangan serta ambang batas desibel') %}
   <form id="form-room" method="POST" action="/rooms/create" class="space-y-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="grid grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       <div class="col-span-2">
         <label for="room_name" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Nama Ruangan</label>
         <input type="text" id="room_name" name="name" placeholder="Ruang Baca Utama" required
@@ -126,7 +126,7 @@
       <input type="text" id="room_desc" name="description" placeholder="Zona baca sunyi"
              class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
     </div>
-    <div class="grid grid-cols-4 gap-2">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
       <div>
         <label for="room_normal" class="block text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase mb-1">Normal</label>
         <input type="number" step="1" id="room_normal" name="threshold_normal" value="45" class="w-full px-2 py-1.5 text-xs font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
@@ -161,7 +161,7 @@
       <input type="text" id="user_username" name="username" required
              class="w-full px-3 py-2 text-sm font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
     </div>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <div>
         <label for="user_role" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Role</label>
         <select id="user_role" name="role" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
