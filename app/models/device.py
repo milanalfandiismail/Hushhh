@@ -18,6 +18,10 @@ class Device(db.Model):
     db_offset = db.Column(db.Float, default=95.0, nullable=False)  # 'ONLINE', 'OFFLINE', 'ANOMALY'
     pending_cal_db = db.Column(db.Float, nullable=True)
     last_cal_db = db.Column(db.Float, nullable=True)
+    speaker_enabled = db.Column(db.Boolean, default=True, nullable=False)
+    pending_tts_text = db.Column(db.Text, nullable=True)
+    pending_tts_id = db.Column(db.String(64), nullable=True)
+    last_tts_at = db.Column(db.DateTime, nullable=True)
     last_sensors_json = db.Column(db.Text, nullable=True)
     last_seen = db.Column(db.DateTime, nullable=True)
     last_latency_ms = db.Column(db.Integer, nullable=True)

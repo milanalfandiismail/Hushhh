@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="space-y-6">
-  <div class="flex items-center justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-bold text-slate-900 dark:text-white">Daftar Alert & Riwayat Insiden</h1>
       <p class="text-sm text-slate-500">Log penanganan insiden kebisingan di seluruh area perpustakaan</p>
@@ -11,7 +11,7 @@
   </div>
 
   <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
-    <table class="w-full text-left border-collapse">
+    <div class="overflow-x-auto"><table class="w-full text-left border-collapse">
       <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
         {% for alert in alerts %}
           {{ ui.alert_item({
@@ -29,7 +29,8 @@
           <tr><td colspan="5" class="p-8 text-center text-sm text-slate-400">Belum ada riwayat insiden tercatat.</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
+    {{ ui.pagination_bar(pagination, '/alerts', per_page) }}
   </div>
 </div>
 {% endblock %}

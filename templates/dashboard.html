@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="space-y-6">
-  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
     <div class="p-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg">
       <span class="text-xs font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Total Ruangan</span>
       <p class="text-2xl font-bold font-mono text-slate-900 dark:text-zinc-100 mt-1">{{ rooms|length }}</p>
@@ -33,7 +33,7 @@
   </div>
 
   <div>
-    <div class="flex items-center justify-between mb-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
       <h2 class="text-sm font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Status Ruangan Real-Time</h2>
       <button type="button" data-modal-open="modal-room-create"
               class="px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">
@@ -42,7 +42,7 @@
     </div>
 
     {% if rooms %}
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {% for item in rooms %}
           <div class="space-y-2">
             {{ ui.room_card(
@@ -89,7 +89,7 @@
       <h3 class="text-sm font-semibold text-slate-900 dark:text-zinc-100">Aliran Insiden Kebisingan Terakhir</h3>
       <a href="{{ url_for('web_dashboard.alerts') }}" class="text-xs text-blue-700 dark:text-blue-400 hover:underline">Lihat Semua Alert</a>
     </div>
-    <table class="w-full text-left border-collapse">
+    <div class="overflow-x-auto"><table class="w-full text-left border-collapse">
       <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
         {% for alert in alerts %}
           {{ ui.alert_item({
@@ -107,7 +107,7 @@
           <tr><td colspan="5" class="p-6 text-center text-sm text-slate-400 dark:text-zinc-500">Tidak ada insiden kebisingan yang tercatat.</td></tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 </div>
 {% endblock %}

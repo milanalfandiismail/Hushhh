@@ -2,7 +2,9 @@ import json
 import math
 import time
 from datetime import datetime, timezone
-from flask import Blueprint, request, jsonify, current_app
+import os
+from datetime import timedelta
+from flask import Blueprint, request, jsonify, current_app, send_file, abort
 from app.extensions import db
 from app.security.auth import device_token_required
 from app.security.anti_replay import nonce_cache
@@ -13,6 +15,7 @@ from app.models.room import Room
 from app.models.alert import AlertEvent
 from app.services.classifier import RuleBasedClassifier
 from app.services.telegram import TelegramNotifier
+from app.services.tts import DEFAULT_TTS_MESSAGES, extract_cache_key, get_or_create_wav
 
 def _channels_to_db(channels, db_offset: float):
     """Hitung dB rata-rata & puncak dari N channel ADC mentah (1..8 pin, 0..4095) di server."""
@@ -166,6 +169,20 @@ def ingest(device):
                     pending_tg_alerts.append(pair)
             if eval_result.get('resolved_alert_id'):
                 pending_tg_resolved.append((eval_result['resolved_alert_id'], room.id, float(eval_result.get('leq_30s') or db_avg)))
+            if (eval_result.get('new_alert_created') or eval_result.get('escalated_to_ribut')) and eval_result.get('status') in DEFAULT_TTS_MESSAGES:
+                tts_msg = DEFAULT_TTS_MESSAGES[eval_result['status']]
+                now_utc = datetime.now(timezone.utc)
+                cache_dir = os.path.join(current_app.instance_path, 'tts_cache')
+                for rdev in room.devices:
+                    if getattr(rdev, 'speaker_enabled', True) and not rdev.pending_tts_id:
+                        last_t = rdev.last_tts_at
+                        if last_t and last_t.tzinfo is None:
+                            last_t = last_t.replace(tzinfo=timezone.utc)
+                        if last_t is None or (now_utc - last_t) >= timedelta(seconds=30):
+                            tid, _ = get_or_create_wav(tts_msg, cache_dir)
+                            rdev.pending_tts_text = tts_msg
+                            rdev.pending_tts_id = tid
+                            rdev.last_tts_at = now_utc
 
     req_latency = items[0].get('latency_ms') if isinstance(items[0], dict) else None
     device.last_latency_ms = int(req_latency) if req_latency is not None else max(1, int((time.perf_counter() - t0) * 1000))
@@ -176,6 +193,11 @@ def ingest(device):
     if cal_target_db is not None:
         device.last_cal_db = float(cal_target_db)
         device.pending_cal_db = None
+    spk_on = bool(getattr(device, 'speaker_enabled', True))
+    tts_id = device.pending_tts_id if spk_on else None
+    if device.pending_tts_id is not None:
+        device.pending_tts_id = None
+        device.pending_tts_text = None
     device.status = 'ONLINE'
     device.last_seen = datetime.now(timezone.utc)
     db.session.commit()
@@ -201,7 +223,9 @@ def ingest(device):
         'actuator_mode': mode,
         'led_on': led_on,
         'warning_db': warn_db,
-        **({'cal_target_db': float(cal_target_db)} if cal_target_db is not None else {})
+        'speaker_enabled': spk_on,
+        **({'cal_target_db': float(cal_target_db)} if cal_target_db is not None else {}),
+        **({'tts_id': tts_id, 'tts_url': f'/api/v1/tts/{tts_id}'} if tts_id else {})
     }), 201
 
 @bp.route('/devices/heartbeat', methods=['POST'])
@@ -216,3 +240,16 @@ def heartbeat(device):
     db.session.commit()
     mode = device.actuator_mode or 'AUTO'
     return jsonify({'status': 'alive', 'device_code': device.device_code, 'actuator_mode': mode, 'led_on': mode == 'ON'}), 200
+
+@bp.route('/tts/<tts_id>', methods=['GET'])
+@device_token_required
+def get_tts_audio(device, tts_id):
+    if not getattr(device, 'speaker_enabled', True):
+        abort(403)
+    key = extract_cache_key(tts_id)
+    if not key:
+        abort(404)
+    wav_path = os.path.join(current_app.instance_path, 'tts_cache', f"{key}.wav")
+    if not os.path.exists(wav_path):
+        abort(404)
+    return send_file(wav_path, mimetype='audio/wav')

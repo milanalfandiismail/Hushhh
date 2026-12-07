@@ -42,6 +42,11 @@
       </div>
     </div>
 
+    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
+      <input type="checkbox" id="reg_speaker_enabled" name="speaker_enabled" value="1" checked class="rounded border-slate-300 dark:border-zinc-700">
+      <span>Aktifkan Speaker TTS pada perangkat ini</span>
+    </label>
+
     <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
       <button type="button" data-modal-close="modal-register-device"
               class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded hover:bg-slate-50 dark:hover:bg-zinc-800">
@@ -88,6 +93,11 @@
         </div>
       </div>
     </div>
+    <input type="hidden" name="speaker_field_present" value="1">
+    <label class="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300">
+      <input type="checkbox" id="edit_device_speaker" name="speaker_enabled" value="1" class="rounded border-slate-300 dark:border-zinc-700">
+      <span>Aktifkan Speaker TTS (Uncheck = Mute)</span>
+    </label>
     <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
       <button type="button" data-modal-close="modal-device-edit" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Batal</button>
       <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded">Simpan Perubahan</button>
@@ -194,6 +204,68 @@
     <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
       <button type="button" data-modal-close="modal-ack-alert" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Tutup</button>
       <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-green-700 hover:bg-green-800 rounded">Simpan Resolusi &rarr;</button>
+    </div>
+  </form>
+{% endcall %}
+
+{# 05: Modal Kirim TTS Global #}
+{% call ui.modal_dialog('modal-tts-broadcast', 'Kirim Suara TTS ke Speaker ESP32', 'Putar pengumuman teks dinamis ke speaker ESP32') %}
+  <form method="POST" action="/tts/send" class="space-y-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="space-y-2.5">
+      <div class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider">Target Perangkat</div>
+      <input type="hidden" id="tts_target_value" name="target" value="all">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-tts-scope="all" class="px-2.5 py-1.5 text-xs font-semibold rounded border border-blue-600 bg-blue-600 text-white transition-colors">Semua Aktif</button>
+        <button type="button" data-tts-scope="room" class="px-2.5 py-1.5 text-xs font-semibold rounded border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">Per Ruangan</button>
+        <button type="button" data-tts-scope="device" class="px-2.5 py-1.5 text-xs font-semibold rounded border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors">Per Perangkat</button>
+      </div>
+      <div id="tts_room_list" class="hidden max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+        {% for r in (tts_rooms or []) %}
+          {% set r_devs = r.devices.all() %}
+          {% set spk_count = r_devs | selectattr("speaker_enabled") | list | length %}
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/70 cursor-pointer">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <input type="radio" name="tts_room_radio" value="room:{{ r.id }}" data-tts-radio class="text-blue-600">
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-800 dark:text-zinc-100 truncate">{{ r.name }}</span>
+                <span class="block text-[11px] text-slate-500 dark:text-zinc-400">{{ spk_count }}/{{ r_devs | length }} speaker aktif</span>
+              </span>
+            </span>
+            <span class="text-[11px] font-semibold shrink-0 {{ 'text-emerald-600 dark:text-emerald-400' if spk_count > 0 else 'text-amber-600 dark:text-amber-400' }}">{{ 'Aktif' if spk_count > 0 else 'Mute' }}</span>
+          </label>
+        {% else %}
+          <div class="text-xs text-slate-400 dark:text-zinc-500 py-2">Belum ada ruangan.</div>
+        {% endfor %}
+      </div>
+      <div id="tts_device_list" class="hidden max-h-48 overflow-y-auto space-y-1.5 pr-0.5">
+        {% for d in (tts_devices or []) %}
+          <label class="flex items-center justify-between gap-2 px-3 py-2 rounded border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/70 cursor-pointer">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <input type="radio" name="tts_device_radio" value="device:{{ d.id }}" data-tts-radio class="text-blue-600">
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold text-slate-800 dark:text-zinc-100 truncate">{{ d.name }}</span>
+                <span class="block text-[11px] text-slate-500 dark:text-zinc-400 truncate">{{ d.device_code | lower }} • {{ d.room.name if d.room else 'Tanpa Ruangan' }}</span>
+              </span>
+            </span>
+            <span class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold">
+              {% if not d.speaker_enabled %}<span class="text-amber-600 dark:text-amber-400">Mute</span>{% endif %}
+              {% if d.status == 'OFFLINE' %}<span class="text-red-600 dark:text-red-400">Offline</span>{% elif d.speaker_enabled %}<span class="text-emerald-600 dark:text-emerald-400">Aktif</span>{% endif %}
+            </span>
+          </label>
+        {% else %}
+          <div class="text-xs text-slate-400 dark:text-zinc-500 py-2">Belum ada perangkat.</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <label for="tts_text_input" class="block text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider mb-1">Teks Pengumuman</label>
+      <input type="text" id="tts_text_input" name="tts_text" maxlength="250" required placeholder="Contoh: Halo, mohon jaga ketenangan"
+             class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100">
+    </div>
+    <div class="pt-4 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-3">
+      <button type="button" data-modal-close="modal-tts-broadcast" class="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-300 dark:border-zinc-700 rounded">Batal</button>
+      <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded shadow-sm">Kirim TTS &rarr;</button>
     </div>
   </form>
 {% endcall %}

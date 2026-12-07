@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="space-y-6">
-  <div class="flex items-center justify-between">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-xl font-bold text-slate-900 dark:text-zinc-100">Manajemen User & Admin</h1>
       <p class="text-sm text-slate-500 dark:text-zinc-400">Kelola akun administrator dan petugas perpustakaan</p>
@@ -10,8 +10,8 @@
   </div>
 
   <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
-    <table class="w-full text-left text-sm">
-      <thead class="bg-slate-50 dark:bg-zinc-950 text-xs text-slate-500 dark:text-zinc-400 uppercase">
+    <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+      <thead class="hidden md:table-header-group bg-slate-50 dark:bg-zinc-950 text-xs text-slate-500 dark:text-zinc-400 uppercase">
         <tr>
           <th class="p-3">Username</th>
           <th class="p-3">Role</th>
@@ -21,13 +21,13 @@
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
         {% for u in users %}
-          <tr>
-            <td class="p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ u.username }}</td>
-            <td class="p-3 uppercase text-xs font-bold text-slate-700 dark:text-zinc-300">{{ u.role }}</td>
-            <td class="p-3 text-xs font-mono {{ 'text-emerald-600 dark:text-emerald-400' if u.is_active else 'text-red-600 dark:text-red-400' }}">
+          <tr class="block md:table-row p-3 md:p-0">
+            <td class="block md:table-cell py-1 md:p-3 font-mono font-semibold text-slate-900 dark:text-zinc-100">{{ u.username }}</td>
+            <td class="inline-block md:table-cell py-1 pr-2 md:p-3 uppercase text-xs font-bold text-slate-700 dark:text-zinc-300">{{ u.role }}</td>
+            <td class="inline-block md:table-cell py-1 md:p-3 text-xs font-mono {{ 'text-emerald-600 dark:text-emerald-400' if u.is_active else 'text-red-600 dark:text-red-400' }}">
               {{ 'AKTIF' if u.is_active else 'NONAKTIF' }}
             </td>
-            <td class="p-3 text-right space-x-2">
+            <td class="block md:table-cell pt-2 md:p-3 md:text-right space-x-2">
               <button type="button"
                       data-edit-user="{{ u.id }}"
                       data-username="{{ u.username }}"
@@ -49,7 +49,7 @@
           </tr>
         {% endfor %}
       </tbody>
-    </table>
+    </table></div>
   </div>
 </div>
 {% endblock %}

@@ -18,3 +18,10 @@ const int MIC_COUNT = sizeof(MIC_PINS) / sizeof(MIC_PINS[0]);
 #define SAMPLE_COUNT     300
 #define SMOOTHING_ALPHA  0.15f
 #define POLL_INTERVAL_MS 1000
+
+// Konfigurasi Speaker TTS Dinamis (0=OFF, 1=Internal DAC GPIO 25/26, 2=I2S Amp MAX98357A)
+#define SPEAKER_MODE       0
+#define SPEAKER_DAC_PIN    25
+#define SPEAKER_I2S_BCLK   26
+#define SPEAKER_I2S_LRC    25
+#define SPEAKER_I2S_DOUT   22

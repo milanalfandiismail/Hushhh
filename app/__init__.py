@@ -31,6 +31,22 @@ def create_app(config_class=Config):
         except Exception:
             return {'leq_window_seconds': 5}
 
+    @app.context_processor
+    def inject_tts_targets():
+        try:
+            from app.models.room import Room
+            from app.models.device import Device
+            from app.models.setting import AppSetting
+            from app.services.timezone_helper import TZ_OFFSETS
+            return {
+                'tts_rooms': Room.query.order_by(Room.name).all(),
+                'tts_devices': Device.query.order_by(Device.device_code).all(),
+                'current_tz': AppSetting.get_val('display_timezone', 'UTC'),
+                'tz_options': list(TZ_OFFSETS.keys()),
+            }
+        except Exception:
+            return {'tts_rooms': [], 'tts_devices': [], 'current_tz': 'UTC', 'tz_options': ['UTC', 'WIB', 'WITA', 'WIT']}
+
     # Middleware Hooks
     @app.before_request
     def check_csrf():
@@ -105,6 +121,20 @@ def ensure_database_ready(app):
     from app.models.user import User
     with app.app_context():
         db.create_all()
+        try:
+            cols = {r[1] for r in db.session.execute(db.text('PRAGMA table_info(devices)')).fetchall()}
+            alters = [
+                ('speaker_enabled', 'ALTER TABLE devices ADD COLUMN speaker_enabled BOOLEAN NOT NULL DEFAULT 1'),
+                ('pending_tts_text', 'ALTER TABLE devices ADD COLUMN pending_tts_text TEXT'),
+                ('pending_tts_id', 'ALTER TABLE devices ADD COLUMN pending_tts_id VARCHAR(64)'),
+                ('last_tts_at', 'ALTER TABLE devices ADD COLUMN last_tts_at DATETIME'),
+            ]
+            for col, sql in alters:
+                if col not in cols:
+                    db.session.execute(db.text(sql))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
         if User.query.first() is None:
             admin = User(username='admin', role='admin')
             admin.set_password('admin123')

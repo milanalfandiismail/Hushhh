@@ -13,17 +13,18 @@
   
   {% block head_extra %}{% endblock %}
 </head>
-<body class="h-full flex overflow-hidden font-sans">
+<body class="min-h-screen lg:h-full flex lg:overflow-hidden font-sans">
   {# Persistent Left Navigation Sidebar #}
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-950/50 lg:hidden" aria-hidden="true"></div>
   {% include 'partials/sidebar.html' %}
 
   {# Primary Application Shell #}
-  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+  <div class="flex-1 flex flex-col min-w-0 lg:overflow-hidden">
     {# Roomy Top App Bar #}
     {% include 'partials/navbar.html' %}
 
     {# Main Scrollable Viewport #}
-    <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/50 dark:bg-zinc-950" id="main-content">
+    <main class="flex-1 lg:overflow-y-auto p-3 sm:p-6 lg:p-8 bg-slate-50/50 dark:bg-zinc-950" id="main-content">
       {# System Alert / Mode Banner if necessary #}
       {% if session_warning %}
         <div class="mb-6 p-4 rounded border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium" role="alert">

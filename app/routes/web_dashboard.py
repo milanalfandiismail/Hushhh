@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+import os
+from datetime import datetime, timezone
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
 from app.models.room import Room
 from app.models.device import Device
@@ -201,12 +203,29 @@ def delete_room_web(room_id):
     return redirect(url_for('web_dashboard.dashboard'))
 
 
+def _resolve_per_page(default=10):
+    val = request.args.get('per_page', type=int) or request.cookies.get('hushhh_per_page', type=int) or default
+    return min(100, max(4, val))
+
+@bp.route('/timezone', methods=['POST'])
+@login_required
+def set_timezone_web():
+    tz = request.form.get('timezone', 'UTC')
+    if tz in TZ_OFFSETS:
+        AppSetting.set_val('display_timezone', tz)
+        _audit('LOG_TIMEZONE_UPDATE', f'Ubah zona waktu ke {tz}')
+        db.session.commit()
+        flash(f'Zona waktu tampilan diubah ke {tz}.', 'success')
+    return redirect(request.referrer or url_for('web_dashboard.dashboard'))
+
 @bp.route('/alerts')
 @login_required
 def alerts():
-    all_alerts = AlertEvent.query.order_by(AlertEvent.started_at.desc()).all()
+    page = max(1, request.args.get('page', 1, type=int) or 1)
+    per_page = _resolve_per_page(10)
+    pagination = AlertEvent.query.order_by(AlertEvent.started_at.desc()).paginate(page=page, per_page=per_page, error_out=False)
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
-    return render_template('alerts.html', alerts=all_alerts, all_rooms=all_rooms, active_nav='alerts')
+    return render_template('alerts.html', alerts=pagination.items, pagination=pagination, per_page=per_page, all_rooms=all_rooms, active_nav='alerts')
 
 
 @bp.route('/devices')
@@ -236,6 +255,7 @@ def register_device_web():
             name=name,
             room_id=int(room_id) if room_id and room_id.isdigit() else None,
             sensor_type=sensor_type,
+            speaker_enabled=(request.form.get('speaker_enabled') == '1') if 'speaker_enabled' in request.form else True,
             status='OFFLINE',
         )
         db.session.add(dev)
@@ -260,6 +280,11 @@ def edit_device_web(device_id):
         room_id = request.form.get('room_id')
         dev.room_id = int(room_id) if room_id and room_id.isdigit() else None
         dev.sensor_type = _parse_sensor_types_from_form()
+        if 'speaker_enabled' in request.form or 'speaker_field_present' in request.form:
+            dev.speaker_enabled = (request.form.get('speaker_enabled') == '1')
+            if not dev.speaker_enabled:
+                dev.pending_tts_id = None
+                dev.pending_tts_text = None
         _audit('DEVICE_EDIT', f'Ubah perangkat {dev.device_code}')
         db.session.commit()
         flash(f'Perangkat {dev.device_code} berhasil diperbarui.', 'success')
@@ -313,6 +338,56 @@ def set_device_actuator_web(device_id):
         db.session.commit()
         flash(f'Mode LED {dev.device_code} diubah ke {mode}.', 'success')
     return redirect(request.referrer or url_for('web_dashboard.devices'))
+
+@bp.route('/devices/<int:device_id>/speaker', methods=['POST'])
+@login_required
+def set_device_speaker_web(device_id):
+    dev = db.session.get(Device, device_id)
+    if dev:
+        state = (request.form.get('state') or '').strip().upper()
+        if state in ('ON', 'OFF'):
+            dev.speaker_enabled = (state == 'ON')
+        else:
+            dev.speaker_enabled = not bool(getattr(dev, 'speaker_enabled', True))
+        if not dev.speaker_enabled:
+            dev.pending_tts_id = None
+            dev.pending_tts_text = None
+        _audit('DEVICE_SPEAKER_SET', f'{dev.device_code} speaker={dev.speaker_enabled}')
+        db.session.commit()
+        flash(f'Speaker {dev.device_code} {"AKTIF" if dev.speaker_enabled else "MUTE"}.', 'success')
+    return redirect(request.referrer or url_for('web_dashboard.devices'))
+
+
+@bp.route('/tts/send', methods=['POST'])
+@login_required
+def send_tts_web():
+    from app.services.tts import get_or_create_wav
+    target = (request.form.get('target') or 'all').strip()
+    text = (request.form.get('tts_text') or '').strip()[:250]
+    if not text:
+        flash('Teks TTS tidak boleh kosong.', 'error')
+        return redirect(request.referrer or url_for('web_dashboard.dashboard'))
+    q = Device.query.filter_by(speaker_enabled=True)
+    if target.startswith('room:') and target[5:].isdigit():
+        q = q.filter_by(room_id=int(target[5:]))
+    elif target.startswith('device:') and target[7:].isdigit():
+        q = q.filter_by(id=int(target[7:]))
+    targets = q.all()
+    if not targets:
+        flash('Tidak ada perangkat dengan speaker aktif pada target.', 'error')
+        return redirect(request.referrer or url_for('web_dashboard.dashboard'))
+    cache_dir = os.path.join(current_app.instance_path, 'tts_cache')
+    tid, _ = get_or_create_wav(text, cache_dir)
+    now_utc = datetime.now(timezone.utc)
+    for d in targets:
+        d.pending_tts_text = text
+        d.pending_tts_id = tid
+        d.last_tts_at = now_utc
+    _audit('TTS_SEND', f'target={target} count={len(targets)} text={text[:60]}')
+    db.session.commit()
+    flash(f'TTS dikirim ke {len(targets)} perangkat.', 'success')
+    return redirect(request.referrer or url_for('web_dashboard.dashboard'))
+
 
 @bp.route('/devices/<int:device_id>/delete', methods=['POST'])
 @login_required
@@ -538,11 +613,13 @@ def logs():
         return redirect(url_for('web_dashboard.logs'))
 
     tz = AppSetting.get_val('display_timezone', 'UTC')
-    audit_logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).limit(50).all()
+    page = max(1, request.args.get('page', 1, type=int) or 1)
+    per_page = _resolve_per_page(12)
+    pagination = AuditLog.query.order_by(AuditLog.timestamp.desc()).paginate(page=page, per_page=per_page, error_out=False)
     log_rows = [{
         'time_str': format_dt_tz(row.timestamp, tz),
         'username': row.user.username if row.user else 'SYSTEM',
         'action': row.action,
-    } for row in audit_logs]
+    } for row in pagination.items]
     all_rooms = Room.query.order_by(Room.floor, Room.id).all()
-    return render_template('logs.html', logs=log_rows, current_tz=tz, tz_options=list(TZ_OFFSETS.keys()), all_rooms=all_rooms, active_nav='logs')
+    return render_template('logs.html', logs=log_rows, pagination=pagination, per_page=per_page, current_tz=tz, tz_options=list(TZ_OFFSETS.keys()), all_rooms=all_rooms, active_nav='logs')

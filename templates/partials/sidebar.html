@@ -1,5 +1,5 @@
 {# Hushhh Anti-Slop Left Navigation Sidebar #}
-<aside class="w-60 min-h-screen bg-white dark:bg-zinc-900 border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between shrink-0 select-none">
+<aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 -translate-x-full lg:static lg:translate-x-0 transition-transform duration-200 h-dvh lg:h-full bg-white dark:bg-zinc-900 border-r border-slate-200 dark:border-zinc-800 flex flex-col justify-between shrink-0 select-none overflow-y-auto">
   <div>
     <div class="px-5 py-5 border-b border-slate-100 dark:border-zinc-800">
       <a href="/dashboard" class="block focus:outline-none focus:ring-2 focus:ring-blue-600 rounded">
@@ -41,7 +41,21 @@
     </nav>
   </div>
 
-  <div class="p-3 m-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-[11px] font-mono space-y-1">
+  <div class="px-3 pb-3 space-y-2">
+    <form method="POST" action="/timezone" class="p-2.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 space-y-1.5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="timezone" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Zona Waktu</label>
+      <div class="flex items-center gap-1.5">
+        <select id="timezone" name="timezone" class="flex-1 min-w-0 px-2 py-1 text-[11px] font-mono border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100">
+          {% for tz in (tz_options or ["UTC", "WIB", "WITA", "WIT"]) %}
+            <option value="{{ tz }}" {{ "selected" if tz == current_tz else "" }}>{{ tz }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="px-2 py-1 text-[11px] font-semibold bg-blue-700 hover:bg-blue-800 text-white rounded shrink-0">OK</button>
+      </div>
+    </form>
+
+    <div class="p-3 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 text-[11px] font-mono space-y-1">
     <div class="flex items-center justify-between">
       <span class="text-slate-500 dark:text-zinc-400">MODE</span>
       <span class="font-bold text-blue-700 dark:text-blue-400">HYBRID</span>
