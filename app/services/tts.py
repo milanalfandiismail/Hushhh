@@ -1,12 +1,13 @@
 import hashlib
+import io
 import math
 import os
 import re
 import shutil
+import struct
 import subprocess
 import time
 import wave
-import struct
 
 DEFAULT_TTS_MESSAGES = {
     'WASPADA': 'Perhatian, suara mulai bising, harap tenang.',
@@ -14,6 +15,7 @@ DEFAULT_TTS_MESSAGES = {
 }
 
 _TTS_ID_RE = re.compile(r'^([a-f0-9]{16})_(\d+)$')
+FALLBACK_WAV_BYTES = 8044  # Ukuran WAV fallback 0.25s @ 16kHz
 
 
 def make_tts_id(text: str) -> str:
@@ -41,34 +43,76 @@ def _write_fallback_tone(wav_path: str) -> None:
         wf.writeframes(bytes(frames))
 
 
+def _try_gtts(text: str, wav_path: str) -> bool:
+    """Suara Bahasa Indonesia natural (butuh: pip install gTTS pydub + ffmpeg)."""
+    try:
+        from gtts import gTTS
+        from pydub import AudioSegment
+
+        mp3_fp = io.BytesIO()
+        gTTS(text=text, lang='id').write_to_fp(mp3_fp)
+        mp3_fp.seek(0)
+
+        audio = AudioSegment.from_file(mp3_fp, format='mp3')
+        audio = audio.set_frame_rate(16000).set_channels(1).set_sample_width(2)
+        audio.export(wav_path, format='wav')
+        return os.path.exists(wav_path) and os.path.getsize(wav_path) > FALLBACK_WAV_BYTES
+    except Exception as e:
+        print(f"[TTS-SERVER] gTTS dilewati: {e}")
+        return False
+
+
 def _try_windows_sapi(text: str, wav_path: str) -> bool:
     if os.name != 'nt':
         return False
+    abs_path = os.path.abspath(wav_path)
     safe_text = text.replace("'", "''")
-    safe_path = wav_path.replace("'", "''")
+    safe_path = abs_path.replace("'", "''")
     ps = (
         "Add-Type -AssemblyName System.Speech; "
         "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-        "$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono); "
+        "$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo("
+        "16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, "
+        "[System.Speech.AudioFormat.AudioChannel]::Mono); "
         f"$s.SetOutputToWaveFile('{safe_path}', $fmt); "
         f"$s.Speak('{safe_text}'); "
         "$s.Dispose()"
     )
     try:
-        res = subprocess.run(['powershell', '-NoProfile', '-Command', ps], timeout=15, capture_output=True)
-        return res.returncode == 0 and os.path.exists(wav_path) and os.path.getsize(wav_path) > 44
-    except Exception:
+        res = subprocess.run(
+            ['powershell', '-NoProfile', '-Command', ps],
+            timeout=15,
+            capture_output=True,
+            text=True,
+        )
+        ok = res.returncode == 0 and os.path.exists(abs_path) and os.path.getsize(abs_path) > FALLBACK_WAV_BYTES
+        if not ok:
+            print(f"[TTS-SERVER] Windows SAPI gagal (rc={res.returncode}): {res.stderr.strip()}")
+        return ok
+    except Exception as e:
+        print(f"[TTS-SERVER] Windows SAPI error: {e}")
         return False
 
 
 def _try_espeak(text: str, wav_path: str) -> bool:
     exe = shutil.which('espeak-ng') or shutil.which('espeak')
     if not exe:
+        print("[TTS-SERVER] espeak/espeak-ng tidak ditemukan di sistem.")
         return False
     try:
-        res = subprocess.run([exe, '-v', 'id', '-w', wav_path, text], timeout=15, capture_output=True)
-        return res.returncode == 0 and os.path.exists(wav_path) and os.path.getsize(wav_path) > 44
-    except Exception:
+        # Paksa output 16000 Hz mono 16-bit WAV agar cocok dengan ESP32
+        res = subprocess.run(
+            [exe, '-v', 'id', '-s', '150', '-w', wav_path, text],
+            timeout=15,
+            capture_output=True,
+            text=True,
+        )
+        ok = res.returncode == 0 and os.path.exists(wav_path) and os.path.getsize(wav_path) > FALLBACK_WAV_BYTES
+        if not ok:
+            print(f"[TTS-SERVER] espeak gagal (rc={res.returncode}): {res.stderr.strip()}")
+        return ok
+    except Exception as e:
+        print(f"[TTS-SERVER] espeak error: {e}")
         return False
 
 
@@ -78,10 +122,26 @@ def get_or_create_wav(text: str, cache_dir: str, tts_id: str | None = None) -> t
     key = extract_cache_key(tid) or hashlib.sha256(clean.encode('utf-8')).hexdigest()[:16]
     os.makedirs(cache_dir, exist_ok=True)
     wav_path = os.path.join(cache_dir, f"{key}.wav")
-    if os.path.exists(wav_path) and os.path.getsize(wav_path) > 44:
+
+    # Abaikan cache jika ukurannya hanya file beep fallback (<= 8044 bytes)
+    if os.path.exists(wav_path) and os.path.getsize(wav_path) > FALLBACK_WAV_BYTES:
         return tid, wav_path
 
-    if not _try_windows_sapi(clean, wav_path):
-        if not _try_espeak(clean, wav_path):
-            _write_fallback_tone(wav_path)
-    return tid, wav_path
+    if _try_gtts(clean, wav_path):
+        print(f"[TTS-SERVER] Berhasil generate via gTTS: {wav_path}")
+        return tid, wav_path
+
+    if _try_windows_sapi(clean, wav_path):
+        print(f"[TTS-SERVER] Berhasil generate via Windows SAPI: {wav_path}")
+        return tid, wav_path
+
+    if _try_espeak(clean, wav_path):
+        print(f"[TTS-SERVER] Berhasil generate via espeak: {wav_path}")
+        return tid, wav_path
+
+    # Simpan fallback ke file terpisah agar tidak meracuni cache utama
+    fallback_path = os.path.join(cache_dir, "_fallback_beep.wav")
+    if not os.path.exists(fallback_path):
+        _write_fallback_tone(fallback_path)
+    print("[TTS-SERVER] PERINGATAN: Semua engine TTS gagal, mengirim beep fallback.")
+    return tid, fallback_path

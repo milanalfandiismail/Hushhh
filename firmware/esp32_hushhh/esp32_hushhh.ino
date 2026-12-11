@@ -8,8 +8,13 @@
 #ifndef SPEAKER_MODE
 #define SPEAKER_MODE 0
 #endif
+
 #if SPEAKER_MODE == 2
-#include <driver/i2s.h>
+  #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+    #include <driver/i2s_std.h>
+  #else
+    #include <driver/i2s.h>
+  #endif
 #endif
 
 Preferences prefs;
@@ -154,26 +159,35 @@ void loadCalibration() {
 
 void playTtsFromServer(const String& ttsPath) {
 #if SPEAKER_MODE == 0
-  (void)ttsPath;
+  Serial.printf("[SPEAKER] TTS diterima (%s), tetapi speaker nonaktif (SPEAKER_MODE=0)\n", ttsPath.c_str());
   return;
 #else
-  if (ttsPath.length() == 0) return;
+  if (ttsPath.length() == 0) {
+    Serial.println("[TTS] URL TTS kosong, dibatalkan.");
+    return;
+  }
+
+  String fullUrl = String(SERVER_URL) + ttsPath;
+  Serial.printf("[TTS] Mengambil audio dari: %s\n", fullUrl.c_str());
+
   HTTPClient ttsHttp;
-  if (!ttsHttp.begin(String(SERVER_URL) + ttsPath)) {
+  if (!ttsHttp.begin(fullUrl)) {
     Serial.println("[TTS] Gagal init HTTPClient");
     return;
   }
   ttsHttp.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
   int code = ttsHttp.GET();
   if (code != 200) {
-    Serial.print("[TTS] HTTP gagal ambil audio: ");
-    Serial.println(code);
+    Serial.printf("[TTS] HTTP gagal ambil audio (code=%d): %s\n",
+                  code, ttsHttp.errorToString(code).c_str());
     ttsHttp.end();
     return;
   }
 
   WiFiClient* stream = ttsHttp.getStreamPtr();
   int totalLen = ttsHttp.getSize();
+  Serial.printf("[TTS] HTTP 200 OK | Ukuran stream: %d bytes\n", totalLen);
+
   uint8_t hdr[44];
   int got = 0;
   unsigned long waitStart = millis();
@@ -189,14 +203,18 @@ void playTtsFromServer(const String& ttsPath) {
     }
   }
   if (got < 44 || hdr[0] != 'R' || hdr[1] != 'I' || hdr[2] != 'F' || hdr[3] != 'F') {
-    Serial.println("[TTS] Header WAV tidak valid");
+    Serial.printf("[TTS] Header WAV tidak valid (terbaca=%d bytes)\n", got);
     ttsHttp.end();
     return;
   }
 
   uint32_t sampleRate = (uint32_t)hdr[24] | ((uint32_t)hdr[25] << 8) | ((uint32_t)hdr[26] << 16) | ((uint32_t)hdr[27] << 24);
   if (sampleRate < 8000 || sampleRate > 48000) sampleRate = 16000;
+  uint16_t numChannels = (uint16_t)hdr[22] | ((uint16_t)hdr[23] << 8);
   uint16_t bitsPerSample = (uint16_t)hdr[34] | ((uint16_t)hdr[35] << 8);
+  Serial.printf("[TTS] WAV Header valid | SampleRate=%lu Hz | Ch=%u | Bits=%u\n",
+                (unsigned long)sampleRate, numChannels, bitsPerSample);
+
   if (bitsPerSample != 16) {
     Serial.print("[TTS] Unsupported bits=");
     Serial.println(bitsPerSample);
@@ -204,33 +222,77 @@ void playTtsFromServer(const String& ttsPath) {
     return;
   }
 
-#if SPEAKER_MODE == 2
-  i2s_config_t i2s_cfg = {
-    .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX),
-    .sample_rate = sampleRate,
-    .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
-    .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
-    .communication_format = I2S_COMM_FORMAT_STAND_I2S,
-    .intr_alloc_flags = 0,
-    .dma_buf_count = 8,
-    .dma_buf_len = 256,
-    .use_apll = false,
-    .tx_desc_auto_clear = true
-  };
-  i2s_pin_config_t pin_cfg = {
-    .bck_io_num = SPEAKER_I2S_BCLK,
-    .ws_io_num = SPEAKER_I2S_LRC,
-    .data_out_num = SPEAKER_I2S_DOUT,
-    .data_in_num = I2S_PIN_NO_CHANGE
-  };
-  i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
-  i2s_set_pin(I2S_NUM_0, &pin_cfg);
+#if SPEAKER_MODE == 1
+  Serial.printf("[SPEAKER] Memulai output DAC pada pin %d...\n", SPEAKER_DAC_PIN);
+#elif SPEAKER_MODE == 2
+  Serial.printf("[SPEAKER] Inisialisasi I2S (BCLK=%d, LRC=%d, DOUT=%d) @ %lu Hz...\n",
+                SPEAKER_I2S_BCLK, SPEAKER_I2S_LRC, SPEAKER_I2S_DOUT, (unsigned long)sampleRate);
+
+  #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+    i2s_chan_handle_t tx_handle = NULL;
+    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    chan_cfg.auto_clear = true;
+    if (i2s_new_channel(&chan_cfg, &tx_handle, NULL) != ESP_OK) {
+      Serial.println("[SPEAKER] Gagal membuat channel I2S baru!");
+      ttsHttp.end();
+      return;
+    }
+
+    i2s_slot_mode_t slotMode = (numChannels == 2) ? I2S_SLOT_MODE_STEREO : I2S_SLOT_MODE_MONO;
+    i2s_std_config_t std_cfg = {
+      .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(sampleRate),
+      .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, slotMode),
+      .gpio_cfg = {
+        .mclk = I2S_GPIO_UNUSED,
+        .bclk = (gpio_num_t)SPEAKER_I2S_BCLK,
+        .ws = (gpio_num_t)SPEAKER_I2S_LRC,
+        .dout = (gpio_num_t)SPEAKER_I2S_DOUT,
+        .din = I2S_GPIO_UNUSED,
+        .invert_flags = {
+          .mclk_inv = false,
+          .bclk_inv = false,
+          .ws_inv = false,
+        },
+      },
+    };
+    if (i2s_channel_init_std_mode(tx_handle, &std_cfg) != ESP_OK ||
+        i2s_channel_enable(tx_handle) != ESP_OK) {
+      Serial.println("[SPEAKER] Gagal init/enable channel I2S!");
+      i2s_del_channel(tx_handle);
+      ttsHttp.end();
+      return;
+    }
+  #else
+    i2s_config_t i2s_cfg = {
+      .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX),
+      .sample_rate = sampleRate,
+      .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
+      .channel_format = (numChannels == 2) ? I2S_CHANNEL_FMT_RIGHT_LEFT : I2S_CHANNEL_FMT_ONLY_LEFT,
+      .communication_format = I2S_COMM_FORMAT_STAND_I2S,
+      .intr_alloc_flags = 0,
+      .dma_buf_count = 8,
+      .dma_buf_len = 256,
+      .use_apll = false,
+      .tx_desc_auto_clear = true
+    };
+    i2s_pin_config_t pin_cfg = {
+      .bck_io_num = SPEAKER_I2S_BCLK,
+      .ws_io_num = SPEAKER_I2S_LRC,
+      .data_out_num = SPEAKER_I2S_DOUT,
+      .data_in_num = I2S_PIN_NO_CHANGE
+    };
+    i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
+    i2s_set_pin(I2S_NUM_0, &pin_cfg);
+  #endif
+  Serial.println("[SPEAKER] Memulai pemutaran audio I2S...");
 #endif
 
   uint8_t buf[512];
   uint32_t usPerSample = 1000000UL / sampleRate;
   int remaining = (totalLen > 44) ? (totalLen - 44) : 0x7fffffff;
+  size_t totalPlayedBytes = 0;
   unsigned long lastDataMs = millis();
+
   while (remaining > 0 && (millis() - lastDataMs) < 2000) {
     int avail = stream->available();
     if (avail > 0) {
@@ -239,6 +301,7 @@ void playTtsFromServer(const String& ttsPath) {
       int n = stream->readBytes(buf, toRead);
       if (n <= 0) break;
       remaining -= n;
+      totalPlayedBytes += n;
       lastDataMs = millis();
 #if SPEAKER_MODE == 1
       for (int i = 0; i + 1 < n; i += 2) {
@@ -249,7 +312,11 @@ void playTtsFromServer(const String& ttsPath) {
       }
 #elif SPEAKER_MODE == 2
       size_t written = 0;
+  #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+      i2s_channel_write(tx_handle, buf, n, &written, portMAX_DELAY);
+  #else
       i2s_write(I2S_NUM_0, buf, n, &written, portMAX_DELAY);
+  #endif
 #endif
     } else if (!ttsHttp.connected()) {
       break;
@@ -258,15 +325,30 @@ void playTtsFromServer(const String& ttsPath) {
     }
   }
 
+  bool timedOut = (remaining > 0 && (millis() - lastDataMs) >= 2000);
+
 #if SPEAKER_MODE == 1
   dacWrite(SPEAKER_DAC_PIN, 128);
+  Serial.println("[SPEAKER] Output DAC selesai (idle=128)");
 #elif SPEAKER_MODE == 2
-  i2s_zero_dma_buffer(I2S_NUM_0);
-  i2s_driver_uninstall(I2S_NUM_0);
+  #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+    i2s_channel_disable(tx_handle);
+    i2s_del_channel(tx_handle);
+  #else
+    i2s_zero_dma_buffer(I2S_NUM_0);
+    i2s_driver_uninstall(I2S_NUM_0);
+  #endif
+  Serial.println("[SPEAKER] Output I2S selesai & channel dihapus");
 #endif
   ttsHttp.end();
-  Serial.print("[TTS] Selesai putar ");
-  Serial.println(ttsPath);
+
+  if (timedOut) {
+    Serial.printf("[TTS] Selesai dengan timeout stream (%u bytes diputar) dari %s\n",
+                  (unsigned int)totalPlayedBytes, ttsPath.c_str());
+  } else {
+    Serial.printf("[TTS] Selesai putar %s (Total=%u bytes)\n",
+                  ttsPath.c_str(), (unsigned int)totalPlayedBytes);
+  }
 #endif
 }
 
@@ -343,6 +425,7 @@ void sendDbToServer(float dbRaw, float dbVal) {
       }
       http.end();
       if (ttsUrl.length() > 0) {
+        Serial.printf("[TTS] Menerima tts_url dari server: %s\n", ttsUrl.c_str());
         playTtsFromServer(ttsUrl);
       }
       return;
@@ -366,6 +449,14 @@ void setup() {
   loadCalibration();
   Serial.printf("\n[BOOT] Hushhh ESP32 | Pin ADC1=%d | Cal=%s (ref=%.1f dB @ Amp=%.0f)\n",
                 MIC_COUNT, calibrated ? "YES" : "DEFAULT", dbRef, ampRef);
+#if SPEAKER_MODE == 0
+  Serial.println("[SPEAKER] Mode: OFF (SPEAKER_MODE=0)");
+#elif SPEAKER_MODE == 1
+  Serial.printf("[SPEAKER] Mode: DAC (Pin %d)\n", SPEAKER_DAC_PIN);
+#elif SPEAKER_MODE == 2
+  Serial.printf("[SPEAKER] Mode: I2S (BCLK=%d, LRC=%d, DOUT=%d)\n",
+                SPEAKER_I2S_BCLK, SPEAKER_I2S_LRC, SPEAKER_I2S_DOUT);
+#endif
   Serial.println("[INFO] Ketik 'cal <dB>' di Serial Monitor untuk kalibrasi (contoh: cal 45)");
 
   WiFi.begin(WIFI_SSID, WIFI_PASS);
