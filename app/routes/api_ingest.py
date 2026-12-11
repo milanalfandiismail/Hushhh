@@ -199,6 +199,7 @@ def ingest(device):
         device.pending_cal_db = None
     spk_on = bool(getattr(device, 'speaker_enabled', True))
     tts_id = device.pending_tts_id if spk_on else None
+    tts_cacheable = bool(tts_id and (device.pending_tts_text or '') in DEFAULT_TTS_MESSAGES.values())
     if device.pending_tts_id is not None:
         device.pending_tts_id = None
         device.pending_tts_text = None
@@ -229,7 +230,7 @@ def ingest(device):
         'warning_db': warn_db,
         'speaker_enabled': spk_on,
         **({'cal_target_db': float(cal_target_db)} if cal_target_db is not None else {}),
-        **({'tts_id': tts_id, 'tts_url': f'/api/v1/tts/{tts_id}'} if tts_id else {})
+        **({'tts_id': tts_id, 'tts_url': f'/api/v1/tts/{tts_id}', 'tts_cacheable': tts_cacheable} if tts_id else {})
     }), 201
 
 @bp.route('/devices/heartbeat', methods=['POST'])

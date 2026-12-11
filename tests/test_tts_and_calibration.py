@@ -316,4 +316,53 @@ def test_tts_fallback_beep_endpoint_not_404(tmp_path):
     assert res.mimetype == 'audio/wav'
 
 
+def test_tts_cacheable_flag_default_vs_manual(tmp_path):
+    app = create_app(TestTTSConfig)
+    app.instance_path = str(tmp_path)
+
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin_cache', role='admin')
+        admin.set_password('secret123')
+        room = Room(
+            name='Ruang Cacheable',
+            floor=1,
+            threshold_normal=45.0,
+            threshold_warning=55.0,
+            threshold_noisy=65.0,
+            threshold_peak=85.0,
+            cooldown_seconds=0,
+        )
+        db.session.add_all([admin, room])
+        db.session.flush()
+        dev = Device(device_code='ESP32-CACHE-1', name='Node Cache', room_id=room.id, speaker_enabled=True)
+        db.session.add(dev)
+        db.session.flush()
+        tok = dev.generate_token()
+        db.session.commit()
+
+    client = app.test_client()
+    ts = int(time.time())
+
+    # Alert otomatis -> tts_cacheable harus True
+    r1 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {tok}'}, json={
+        'timestamp': ts, 'seq_number': 1, 'nonce': 'cache_n1', 'db': 75.0, 'peak': 90.0
+    })
+    assert r1.status_code == 201
+    j1 = r1.get_json()
+    assert j1.get('tts_cacheable') is True
+
+    # Broadcast manual -> tts_cacheable harus False
+    client.post('/login', data={'username': 'admin_cache', 'password': 'secret123'})
+    client.post('/tts/send', data={'target': 'all', 'tts_text': 'Pengumuman perpustakaan tutup jam 5.'}, follow_redirects=True)
+
+    r2 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {tok}'}, json={
+        'timestamp': ts, 'seq_number': 2, 'nonce': 'cache_n2', 'db': 40.0
+    })
+    assert r2.status_code == 201
+    j2 = r2.get_json()
+    assert j2.get('tts_cacheable') is False
+
+
+
 

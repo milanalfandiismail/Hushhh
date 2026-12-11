@@ -9,6 +9,11 @@
 #define SPEAKER_MODE 0
 #endif
 
+#if SPEAKER_MODE != 0
+  #include <LittleFS.h>
+  bool ttsFsReady = false;
+#endif
+
 #if SPEAKER_MODE == 2
   #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
     #include <driver/i2s_std.h>
@@ -157,54 +162,22 @@ void loadCalibration() {
   prefs.end();
 }
 
-void playTtsFromServer(const String& ttsPath) {
+void playWavFromLittleFS(const String& localPath) {
 #if SPEAKER_MODE == 0
-  Serial.printf("[SPEAKER] TTS diterima (%s), tetapi speaker nonaktif (SPEAKER_MODE=0)\n", ttsPath.c_str());
   return;
 #else
-  if (ttsPath.length() == 0) {
-    Serial.println("[TTS] URL TTS kosong, dibatalkan.");
+  File f = LittleFS.open(localPath, "r");
+  if (!f) {
+    Serial.printf("[TTS] Gagal membuka file lokal: %s\n", localPath.c_str());
     return;
   }
-
-  String fullUrl = String(SERVER_URL) + ttsPath;
-  Serial.printf("[TTS] Mengambil audio dari: %s\n", fullUrl.c_str());
-
-  HTTPClient ttsHttp;
-  if (!ttsHttp.begin(fullUrl)) {
-    Serial.println("[TTS] Gagal init HTTPClient");
-    return;
-  }
-  ttsHttp.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
-  int code = ttsHttp.GET();
-  if (code != 200) {
-    Serial.printf("[TTS] HTTP gagal ambil audio (code=%d): %s\n",
-                  code, ttsHttp.errorToString(code).c_str());
-    ttsHttp.end();
-    return;
-  }
-
-  WiFiClient* stream = ttsHttp.getStreamPtr();
-  int totalLen = ttsHttp.getSize();
-  Serial.printf("[TTS] HTTP 200 OK | Ukuran stream: %d bytes\n", totalLen);
 
   uint8_t hdr[44];
-  int got = 0;
-  unsigned long waitStart = millis();
-  while (got < 44 && (millis() - waitStart) < 3000) {
-    int avail = stream->available();
-    if (avail > 0) {
-      int r = stream->readBytes(hdr + got, 44 - got);
-      got += r;
-    } else if (!ttsHttp.connected()) {
-      break;
-    } else {
-      delay(1);
-    }
-  }
+  size_t got = f.read(hdr, 44);
   if (got < 44 || hdr[0] != 'R' || hdr[1] != 'I' || hdr[2] != 'F' || hdr[3] != 'F') {
-    Serial.printf("[TTS] Header WAV tidak valid (terbaca=%d bytes)\n", got);
-    ttsHttp.end();
+    Serial.printf("[TTS] Header WAV lokal tidak valid (%u bytes): %s\n", (unsigned int)got, localPath.c_str());
+    f.close();
+    LittleFS.remove(localPath);
     return;
   }
 
@@ -212,13 +185,12 @@ void playTtsFromServer(const String& ttsPath) {
   if (sampleRate < 8000 || sampleRate > 48000) sampleRate = 16000;
   uint16_t numChannels = (uint16_t)hdr[22] | ((uint16_t)hdr[23] << 8);
   uint16_t bitsPerSample = (uint16_t)hdr[34] | ((uint16_t)hdr[35] << 8);
-  Serial.printf("[TTS] WAV Header valid | SampleRate=%lu Hz | Ch=%u | Bits=%u\n",
-                (unsigned long)sampleRate, numChannels, bitsPerSample);
+  Serial.printf("[TTS] Memutar %s | SampleRate=%lu Hz | Ch=%u | Bits=%u\n",
+                localPath.c_str(), (unsigned long)sampleRate, numChannels, bitsPerSample);
 
   if (bitsPerSample != 16) {
-    Serial.print("[TTS] Unsupported bits=");
-    Serial.println(bitsPerSample);
-    ttsHttp.end();
+    Serial.printf("[TTS] Unsupported bits=%u\n", bitsPerSample);
+    f.close();
     return;
   }
 
@@ -234,7 +206,7 @@ void playTtsFromServer(const String& ttsPath) {
     chan_cfg.auto_clear = true;
     if (i2s_new_channel(&chan_cfg, &tx_handle, NULL) != ESP_OK) {
       Serial.println("[SPEAKER] Gagal membuat channel I2S baru!");
-      ttsHttp.end();
+      f.close();
       return;
     }
 
@@ -259,7 +231,7 @@ void playTtsFromServer(const String& ttsPath) {
         i2s_channel_enable(tx_handle) != ESP_OK) {
       Serial.println("[SPEAKER] Gagal init/enable channel I2S!");
       i2s_del_channel(tx_handle);
-      ttsHttp.end();
+      f.close();
       return;
     }
   #else
@@ -284,48 +256,35 @@ void playTtsFromServer(const String& ttsPath) {
     i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
     i2s_set_pin(I2S_NUM_0, &pin_cfg);
   #endif
-  Serial.println("[SPEAKER] Memulai pemutaran audio I2S...");
+  Serial.println("[SPEAKER] Memulai pemutaran audio I2S dari Flash...");
 #endif
 
   uint8_t buf[512];
   uint32_t usPerSample = 1000000UL / sampleRate;
-  int remaining = (totalLen > 44) ? (totalLen - 44) : 0x7fffffff;
   size_t totalPlayedBytes = 0;
-  unsigned long lastDataMs = millis();
 
-  while (remaining > 0 && (millis() - lastDataMs) < 2000) {
-    int avail = stream->available();
-    if (avail > 0) {
-      int toRead = avail < (int)sizeof(buf) ? avail : (int)sizeof(buf);
-      if (toRead > remaining) toRead = remaining;
-      int n = stream->readBytes(buf, toRead);
-      if (n <= 0) break;
-      remaining -= n;
-      totalPlayedBytes += n;
-      lastDataMs = millis();
+  while (f.available()) {
+    int n = f.read(buf, sizeof(buf));
+    if (n <= 0) break;
+    totalPlayedBytes += n;
 #if SPEAKER_MODE == 1
-      for (int i = 0; i + 1 < n; i += 2) {
-        int16_t s16 = (int16_t)((uint16_t)buf[i] | ((uint16_t)buf[i + 1] << 8));
-        uint8_t u8 = (uint8_t)(((int32_t)s16 + 32768) >> 8);
-        dacWrite(SPEAKER_DAC_PIN, u8);
-        delayMicroseconds(usPerSample);
-      }
+    for (int i = 0; i + 1 < n; i += 2) {
+      int16_t s16 = (int16_t)((uint16_t)buf[i] | ((uint16_t)buf[i + 1] << 8));
+      uint8_t u8 = (uint8_t)(((int32_t)s16 + 32768) >> 8);
+      dacWrite(SPEAKER_DAC_PIN, u8);
+      delayMicroseconds(usPerSample);
+    }
 #elif SPEAKER_MODE == 2
-      size_t written = 0;
+    size_t written = 0;
   #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-      i2s_channel_write(tx_handle, buf, n, &written, portMAX_DELAY);
+    i2s_channel_write(tx_handle, buf, n, &written, portMAX_DELAY);
   #else
-      i2s_write(I2S_NUM_0, buf, n, &written, portMAX_DELAY);
+    i2s_write(I2S_NUM_0, buf, n, &written, portMAX_DELAY);
   #endif
 #endif
-    } else if (!ttsHttp.connected()) {
-      break;
-    } else {
-      delay(1);
-    }
   }
 
-  bool timedOut = (remaining > 0 && (millis() - lastDataMs) >= 2000);
+  f.close();
 
 #if SPEAKER_MODE == 1
   dacWrite(SPEAKER_DAC_PIN, 128);
@@ -340,14 +299,148 @@ void playTtsFromServer(const String& ttsPath) {
   #endif
   Serial.println("[SPEAKER] Output I2S selesai & channel dihapus");
 #endif
+
+  Serial.printf("[TTS] Selesai putar %s (Total=%u bytes)\n",
+                localPath.c_str(), (unsigned int)totalPlayedBytes);
+#endif
+}
+
+String extractTtsCacheKey(const String& ttsPath) {
+  int slashIdx = ttsPath.lastIndexOf('/');
+  String fname = (slashIdx >= 0) ? ttsPath.substring(slashIdx + 1) : ttsPath;
+  int underIdx = fname.indexOf('_');
+  String key = (underIdx > 0) ? fname.substring(0, underIdx) : fname;
+  if (key.length() == 0 || key.length() > 24) return "";
+  return key;
+}
+
+#if SPEAKER_MODE != 0
+void pruneTtsCacheIfNeeded(int maxFiles) {
+  File root = LittleFS.open("/");
+  if (!root || !root.isDirectory()) return;
+  int count = 0;
+  String oldestName = "";
+  File entry = root.openNextFile();
+  while (entry) {
+    String name = String(entry.name());
+    if (!name.startsWith("/")) name = "/" + name;
+    if (name.startsWith("/tts_") && name.endsWith(".wav") && name != "/tts_temp.wav") {
+      count++;
+      if (oldestName.length() == 0) oldestName = name;
+    }
+    entry.close();
+    entry = root.openNextFile();
+  }
+  root.close();
+  if (count >= maxFiles && oldestName.length() > 0) {
+    Serial.printf("[TTS-CACHE] Hapus cache lama: %s\n", oldestName.c_str());
+    LittleFS.remove(oldestName);
+  }
+}
+
+bool downloadTtsToFile(const String& ttsPath, const String& localPath) {
+  String fullUrl = String(SERVER_URL) + ttsPath;
+  Serial.printf("[TTS] Mengunduh audio ke Flash (%s): %s\n", localPath.c_str(), fullUrl.c_str());
+
+  HTTPClient ttsHttp;
+  ttsHttp.setTimeout(10000);
+  if (!ttsHttp.begin(fullUrl)) {
+    Serial.println("[TTS] Gagal init HTTPClient");
+    return false;
+  }
+  ttsHttp.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
+  int code = ttsHttp.GET();
+  if (code != 200) {
+    Serial.printf("[TTS] HTTP gagal ambil audio (code=%d): %s\n",
+                  code, ttsHttp.errorToString(code).c_str());
+    ttsHttp.end();
+    return false;
+  }
+
+  int totalLen = ttsHttp.getSize();
+  WiFiClient* stream = ttsHttp.getStreamPtr();
+  if (LittleFS.exists(localPath)) LittleFS.remove(localPath);
+  File outFile = LittleFS.open(localPath, "w");
+  if (!outFile) {
+    Serial.printf("[TTS] Gagal buka file Flash untuk tulis: %s\n", localPath.c_str());
+    ttsHttp.end();
+    return false;
+  }
+
+  uint8_t buf[512];
+  size_t downloaded = 0;
+  unsigned long lastDataMs = millis();
+  while ((totalLen < 0 || (int)downloaded < totalLen) && (millis() - lastDataMs) < 8000) {
+    int avail = stream->available();
+    if (avail > 0) {
+      int toRead = avail < (int)sizeof(buf) ? avail : (int)sizeof(buf);
+      int n = stream->readBytes(buf, toRead);
+      if (n <= 0) break;
+      outFile.write(buf, n);
+      downloaded += n;
+      lastDataMs = millis();
+    } else if (!ttsHttp.connected()) {
+      break;
+    } else {
+      delay(1);
+    }
+  }
+
+  outFile.close();
   ttsHttp.end();
 
-  if (timedOut) {
-    Serial.printf("[TTS] Selesai dengan timeout stream (%u bytes diputar) dari %s\n",
-                  (unsigned int)totalPlayedBytes, ttsPath.c_str());
-  } else {
-    Serial.printf("[TTS] Selesai putar %s (Total=%u bytes)\n",
-                  ttsPath.c_str(), (unsigned int)totalPlayedBytes);
+  bool complete = (downloaded > 44) && (totalLen <= 0 || (int)downloaded >= totalLen);
+  if (!complete) {
+    Serial.printf("[TTS] Unduhan tidak lengkap (%u/%d bytes), file dihapus.\n",
+                  (unsigned int)downloaded, totalLen);
+    LittleFS.remove(localPath);
+    return false;
+  }
+  Serial.printf("[TTS] Unduhan selesai (%u bytes) -> %s\n",
+                (unsigned int)downloaded, localPath.c_str());
+  return true;
+}
+#endif
+
+void playTtsFromServer(const String& ttsPath, bool cacheable) {
+#if SPEAKER_MODE == 0
+  Serial.printf("[SPEAKER] TTS diterima (%s), tetapi speaker nonaktif (SPEAKER_MODE=0)\n", ttsPath.c_str());
+  return;
+#else
+  if (ttsPath.length() == 0) {
+    Serial.println("[TTS] URL TTS kosong, dibatalkan.");
+    return;
+  }
+  if (!ttsFsReady) {
+    Serial.println("[TTS] LittleFS tidak siap, pemutaran dibatalkan.");
+    return;
+  }
+
+  String key = extractTtsCacheKey(ttsPath);
+  bool useCache = cacheable && key.length() > 0;
+  String localPath = useCache ? ("/tts_" + key + ".wav") : String("/tts_temp.wav");
+
+  if (useCache && LittleFS.exists(localPath)) {
+    File chk = LittleFS.open(localPath, "r");
+    size_t sz = chk ? chk.size() : 0;
+    if (chk) chk.close();
+    if (sz > 44) {
+      Serial.printf("[TTS-CACHE] Memutar dari cache lokal (%u bytes): %s\n",
+                    (unsigned int)sz, localPath.c_str());
+      playWavFromLittleFS(localPath);
+      return;
+    }
+    LittleFS.remove(localPath);
+  }
+
+  if (useCache) pruneTtsCacheIfNeeded(4);
+  if (!downloadTtsToFile(ttsPath, localPath)) return;
+
+  playWavFromLittleFS(localPath);
+
+  if (!useCache && LittleFS.exists(localPath)) {
+    LittleFS.remove(localPath);
+    Serial.println("[TTS] File sementara /tts_temp.wav dihapus.");
   }
 #endif
 }
@@ -423,10 +516,13 @@ void sendDbToServer(float dbRaw, float dbVal) {
           ttsUrl = body.substring(q1 + 1, q2);
         }
       }
+      bool ttsCacheable = (body.indexOf("\"tts_cacheable\":true") >= 0 ||
+                           body.indexOf("\"tts_cacheable\": true") >= 0);
       http.end();
       if (ttsUrl.length() > 0) {
-        Serial.printf("[TTS] Menerima tts_url dari server: %s\n", ttsUrl.c_str());
-        playTtsFromServer(ttsUrl);
+        Serial.printf("[TTS] Menerima tts_url dari server (cacheable=%s): %s\n",
+                      ttsCacheable ? "YES" : "NO", ttsUrl.c_str());
+        playTtsFromServer(ttsUrl, ttsCacheable);
       }
       return;
     } else {
@@ -456,6 +552,10 @@ void setup() {
 #elif SPEAKER_MODE == 2
   Serial.printf("[SPEAKER] Mode: I2S (BCLK=%d, LRC=%d, DOUT=%d)\n",
                 SPEAKER_I2S_BCLK, SPEAKER_I2S_LRC, SPEAKER_I2S_DOUT);
+#endif
+#if SPEAKER_MODE != 0
+  ttsFsReady = LittleFS.begin(true);
+  Serial.printf("[TTS-FS] LittleFS %s\n", ttsFsReady ? "SIAP" : "GAGAL");
 #endif
   Serial.println("[INFO] Ketik 'cal <dB>' di Serial Monitor untuk kalibrasi (contoh: cal 45)");
 
