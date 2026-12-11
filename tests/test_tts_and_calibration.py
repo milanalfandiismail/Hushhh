@@ -125,3 +125,108 @@ def test_latency_ingest_and_badge_render(tmp_path):
     html = page.get_data(as_text=True)
     assert '142 ms' in html
     assert 'bg-amber-50' in html
+
+
+def test_room_cooldown_seconds_in_settings_and_classifier():
+    from datetime import datetime, timedelta, timezone
+    from app.models.alert import AlertEvent
+    from app.services.classifier import RuleBasedClassifier
+
+    app = create_app(TestTTSConfig)
+    with app.app_context():
+        db.create_all()
+        admin = User(username='admin_cd', role='admin')
+        admin.set_password('secret123')
+        room = Room(name='Ruang Cooldown', floor=1, threshold_warning=55.0, threshold_noisy=65.0, cooldown_seconds=15)
+        db.session.add_all([admin, room])
+        db.session.flush()
+        room_id = room.id
+        db.session.commit()
+
+    client = app.test_client()
+    client.post('/login', data={'username': 'admin_cd', 'password': 'secret123'})
+
+    # Update cooldown_seconds via /settings
+    res = client.post('/settings', data={
+        'room_id': room_id,
+        'threshold_normal': 45,
+        'threshold_warning': 55,
+        'threshold_noisy': 65,
+        'threshold_peak': 85,
+        'cooldown_seconds': 20,
+    }, follow_redirects=True)
+    assert res.status_code == 200
+
+    with app.app_context():
+        r = db.session.get(Room, room_id)
+        assert r.cooldown_seconds == 20
+
+        # Resolved 10s ago (< 20s) -> still in cooldown, no new alert
+        resolved_recent = AlertEvent(
+            room_id=r.id,
+            status='RESOLVED',
+            level='WASPADA',
+            trigger_db=60.0,
+            started_at=datetime.now(timezone.utc) - timedelta(seconds=20),
+            resolved_at=datetime.now(timezone.utc) - timedelta(seconds=10),
+        )
+        db.session.add(resolved_recent)
+        db.session.commit()
+
+        eval1 = RuleBasedClassifier.evaluate(r, current_avg=70.0, current_peak=90.0)
+        assert eval1['new_alert_created'] is False
+
+        # Resolved 25s ago (>= 20s) -> cooldown passed, new alert created
+        resolved_recent.resolved_at = datetime.now(timezone.utc) - timedelta(seconds=25)
+        db.session.commit()
+
+        eval2 = RuleBasedClassifier.evaluate(r, current_avg=70.0, current_peak=90.0)
+        assert eval2['new_alert_created'] is True
+
+
+def test_migration_drops_legacy_cooldown_minutes(tmp_path):
+    import sqlite3
+    from app import ensure_database_ready
+
+    db_file = tmp_path / 'legacy.sqlite'
+    conn = sqlite3.connect(str(db_file))
+    conn.execute('''
+        CREATE TABLE rooms (
+            id INTEGER PRIMARY KEY,
+            name VARCHAR(64) NOT NULL UNIQUE,
+            description TEXT,
+            floor INTEGER NOT NULL,
+            threshold_normal FLOAT NOT NULL,
+            threshold_warning FLOAT NOT NULL,
+            threshold_noisy FLOAT NOT NULL,
+            threshold_peak FLOAT NOT NULL,
+            cooldown_minutes INTEGER NOT NULL,
+            created_at DATETIME NOT NULL
+        )
+    ''')
+    conn.execute('''
+        INSERT INTO rooms (name, description, floor, threshold_normal, threshold_warning, threshold_noisy, threshold_peak, cooldown_minutes, created_at)
+        VALUES ('Ruang Lama', 'Legacy', 1, 45.0, 55.0, 65.0, 85.0, 5, '2026-01-01 00:00:00')
+    ''')
+    conn.commit()
+    conn.close()
+
+    class LegacyConfig(TestTTSConfig):
+        DB_PATH = str(db_file)
+        SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_file}'
+
+    app = create_app(LegacyConfig)
+    ensure_database_ready(app)
+
+    with app.app_context():
+        old_room = Room.query.filter_by(name='Ruang Lama').first()
+        assert old_room is not None
+        assert old_room.cooldown_seconds == 30
+
+        # Creating a new room must succeed without NOT NULL error on cooldown_minutes
+        new_room = Room(name='Ruang Baru', floor=2)
+        db.session.add(new_room)
+        db.session.commit()
+        assert new_room.id is not None
+
+

@@ -14,7 +14,7 @@ class Room(db.Model):
     threshold_warning = db.Column(db.Float, default=55.0, nullable=False)
     threshold_noisy = db.Column(db.Float, default=65.0, nullable=False)
     threshold_peak = db.Column(db.Float, default=85.0, nullable=False)
-    cooldown_minutes = db.Column(db.Integer, default=5, nullable=False)
+    cooldown_seconds = db.Column(db.Integer, default=30, nullable=False)
     
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
@@ -34,6 +34,6 @@ class Room(db.Model):
                 'warning': self.threshold_warning,
                 'noisy': self.threshold_noisy,
                 'peak': self.threshold_peak,
-                'cooldown_minutes': self.cooldown_minutes
+                'cooldown_seconds': self.cooldown_seconds
             }
         }

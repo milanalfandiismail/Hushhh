@@ -74,10 +74,10 @@
             </div>
 
             <div class="text-xs">
-              <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Jeda Notif Setelah RESOLVED / Cooldown (menit)</label>
-              <input type="number" min="0" step="1" name="cooldown_minutes" value="{{ room.cooldown_minutes }}"
+              <label class="block font-medium text-slate-700 dark:text-zinc-300 mb-1">Jeda Notif Setelah RESOLVED / Cooldown (detik)</label>
+              <input type="number" min="0" max="3600" step="1" name="cooldown_seconds" value="{{ room.cooldown_seconds }}"
                      class="w-full p-2 border border-slate-300 dark:border-zinc-700 rounded bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 font-mono">
-              <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Waktu tunggu setelah alert RESOLVED sebelum notifikasi Telegram baru boleh dikirim lagi (mencegah spam).</p>
+              <p class="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Waktu tunggu setelah alert RESOLVED sebelum notifikasi baru boleh dikirim lagi (default 30 detik, mencegah spam).</p>
             </div>
           </div>
 

@@ -445,7 +445,11 @@ def settings():
             r.threshold_warning = _whole_db(request.form.get('threshold_warning'), r.threshold_warning)
             r.threshold_noisy = _whole_db(request.form.get('threshold_noisy'), r.threshold_noisy)
             r.threshold_peak = _whole_db(request.form.get('threshold_peak'), r.threshold_peak)
-            r.cooldown_minutes = int(request.form.get('cooldown_minutes', r.cooldown_minutes))
+            try:
+                cd_sec = int(float(request.form.get('cooldown_seconds', r.cooldown_seconds)))
+            except (TypeError, ValueError):
+                cd_sec = r.cooldown_seconds
+            r.cooldown_seconds = max(0, min(3600, cd_sec))
             _audit('THRESHOLD_UPDATE', f'Ubah ambang batas {r.name}')
             db.session.commit()
             flash('Ambang batas berhasil diperbarui.', 'success')

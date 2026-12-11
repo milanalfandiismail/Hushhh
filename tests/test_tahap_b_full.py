@@ -39,7 +39,7 @@ def client():
                 threshold_warning=55.0,
                 threshold_noisy=65.0,
                 threshold_peak=85.0,
-                cooldown_minutes=1
+                cooldown_seconds=60
             )
             db.session.add(room)
             db.session.flush()

@@ -131,6 +131,11 @@ def ensure_database_ready(app):
             for col, sql in alters:
                 if col not in cols:
                     db.session.execute(db.text(sql))
+            room_cols = {r[1] for r in db.session.execute(db.text('PRAGMA table_info(rooms)')).fetchall()}
+            if 'cooldown_seconds' not in room_cols:
+                db.session.execute(db.text('ALTER TABLE rooms ADD COLUMN cooldown_seconds INTEGER NOT NULL DEFAULT 30'))
+            if 'cooldown_minutes' in room_cols:
+                db.session.execute(db.text('ALTER TABLE rooms DROP COLUMN cooldown_minutes'))
             db.session.commit()
         except Exception:
             db.session.rollback()

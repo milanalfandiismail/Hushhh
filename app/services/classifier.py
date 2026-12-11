@@ -106,7 +106,8 @@ class RuleBasedClassifier:
                 if last_resolved and last_resolved.resolved_at:
                     resolved_dt = last_resolved.resolved_at if last_resolved.resolved_at.tzinfo else last_resolved.resolved_at.replace(tzinfo=timezone.utc)
                     elapsed = (datetime.now(timezone.utc) - resolved_dt).total_seconds()
-                    if elapsed < (room.cooldown_minutes * 60):
+                    cooldown_sec = max(0, int(getattr(room, 'cooldown_seconds', 30) or 0))
+                    if elapsed < cooldown_sec:
                         in_cooldown = True
 
                 if not in_cooldown:
