@@ -364,5 +364,40 @@ def test_tts_cacheable_flag_default_vs_manual(tmp_path):
     assert j2.get('tts_cacheable') is False
 
 
+def test_prune_custom_tts_cache_keeps_defaults_and_latest(tmp_path):
+    import hashlib
+    from app.services.tts import DEFAULT_TTS_MESSAGES, _prune_custom_cache, _write_fallback_tone
+
+    cache_dir = tmp_path / 'tts_cache'
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    # Default alert files + fallback must never be deleted
+    default_keys = [
+        hashlib.sha256(m.strip().encode('utf-8')).hexdigest()[:16]
+        for m in DEFAULT_TTS_MESSAGES.values()
+    ]
+    for k in default_keys:
+        _write_fallback_tone(str(cache_dir / f'{k}.wav'))
+    _write_fallback_tone(str(cache_dir / '_fallback_beep.wav'))
+
+    # Create 8 custom files with increasing mtime
+    for i in range(8):
+        p = cache_dir / f'custom000000000{i}.wav'
+        _write_fallback_tone(str(p))
+        os.utime(p, (1000 + i, 1000 + i))
+
+    _prune_custom_cache(str(cache_dir), active_key='custom0000000007', max_custom=5)
+
+    remaining = {f.name for f in cache_dir.iterdir()}
+    for k in default_keys:
+        assert f'{k}.wav' in remaining
+    assert '_fallback_beep.wav' in remaining
+    # Active key + 5 newest custom (since active_key is excluded from custom count or kept)
+    assert 'custom0000000007.wav' in remaining
+    assert 'custom0000000000.wav' not in remaining
+    assert 'custom0000000001.wav' not in remaining
+
+
+
 
 

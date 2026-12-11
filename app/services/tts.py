@@ -116,6 +116,36 @@ def _try_espeak(text: str, wav_path: str) -> bool:
         return False
 
 
+_DEFAULT_TTS_KEYS = {
+    hashlib.sha256(m.strip().encode('utf-8')).hexdigest()[:16]
+    for m in DEFAULT_TTS_MESSAGES.values()
+}
+
+
+def _prune_custom_cache(cache_dir: str, active_key: str | None = None, max_custom: int = 5) -> None:
+    """Keep default alert WAVs, fallback beep, and at most `max_custom` newest custom WAVs."""
+    try:
+        custom_files = []
+        for fname in os.listdir(cache_dir):
+            if not fname.endswith('.wav') or fname == '_fallback_beep.wav':
+                continue
+            key = fname[:-4]
+            if key in _DEFAULT_TTS_KEYS or (active_key and key == active_key):
+                continue
+            fpath = os.path.join(cache_dir, fname)
+            if os.path.isfile(fpath):
+                custom_files.append((os.path.getmtime(fpath), fpath))
+        if len(custom_files) > max_custom:
+            custom_files.sort(key=lambda x: x[0], reverse=True)
+            for _, old_path in custom_files[max_custom:]:
+                try:
+                    os.remove(old_path)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
 def get_or_create_wav(text: str, cache_dir: str, tts_id: str | None = None) -> tuple[str, str]:
     clean = (text or '').strip()[:250] or 'Halo'
     tid = tts_id or make_tts_id(clean)
@@ -129,14 +159,17 @@ def get_or_create_wav(text: str, cache_dir: str, tts_id: str | None = None) -> t
 
     if _try_gtts(clean, wav_path):
         print(f"[TTS-SERVER] Berhasil generate via gTTS: {wav_path}")
+        _prune_custom_cache(cache_dir, active_key=key)
         return tid, wav_path
 
     if _try_windows_sapi(clean, wav_path):
         print(f"[TTS-SERVER] Berhasil generate via Windows SAPI: {wav_path}")
+        _prune_custom_cache(cache_dir, active_key=key)
         return tid, wav_path
 
     if _try_espeak(clean, wav_path):
         print(f"[TTS-SERVER] Berhasil generate via espeak: {wav_path}")
+        _prune_custom_cache(cache_dir, active_key=key)
         return tid, wav_path
 
     # Simpan fallback ke file terpisah agar tidak meracuni cache utama
