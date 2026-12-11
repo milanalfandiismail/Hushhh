@@ -230,3 +230,90 @@ def test_migration_drops_legacy_cooldown_minutes(tmp_path):
         assert new_room.id is not None
 
 
+def test_tts_escalation_bypasses_cooldown_and_follows_room_seconds(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from app.models.alert import AlertEvent
+
+    app = create_app(TestTTSConfig)
+    app.instance_path = str(tmp_path)
+
+    with app.app_context():
+        db.create_all()
+        room = Room(
+            name='Ruang TTS Sync',
+            floor=1,
+            threshold_normal=45.0,
+            threshold_warning=55.0,
+            threshold_noisy=65.0,
+            threshold_peak=85.0,
+            cooldown_seconds=5,
+        )
+        db.session.add(room)
+        db.session.flush()
+        dev = Device(device_code='ESP32-SYNC-1', name='Node Sync', room_id=room.id, speaker_enabled=True)
+        db.session.add(dev)
+        db.session.flush()
+        tok = dev.generate_token()
+        db.session.commit()
+        dev_id = dev.id
+        room_id = room.id
+
+    client = app.test_client()
+    ts = int(time.time())
+
+    # 1. Trigger WASPADA -> TTS WASPADA terkirim
+    r1 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {tok}'}, json={
+        'timestamp': ts, 'seq_number': 1, 'nonce': 'sync_n1', 'db': 60.0
+    })
+    assert r1.status_code == 201
+    assert 'tts_url' in r1.get_json()
+
+    # 2. Eskalasi ke RIBUT dalam < 5 detik -> harus bypass cooldown dan langsung kirim TTS RIBUT
+    r2 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {tok}'}, json={
+        'timestamp': ts, 'seq_number': 2, 'nonce': 'sync_n2', 'db': 75.0, 'peak': 90.0
+    })
+    assert r2.status_code == 201
+    assert 'tts_url' in r2.get_json()
+
+    # 3. Simulasikan alert RESOLVED 10 detik lalu (melewati cooldown_seconds=5, tapi < 30 detik)
+    with app.app_context():
+        open_alert = AlertEvent.query.filter_by(room_id=room_id, status='OPEN').first()
+        open_alert.status = 'RESOLVED'
+        open_alert.resolved_at = datetime.now(timezone.utc) - timedelta(seconds=10)
+        d = db.session.get(Device, dev_id)
+        d.last_tts_at = datetime.now(timezone.utc) - timedelta(seconds=10)
+        db.session.commit()
+
+    # 4. Ribut lagi -> karena 10s >= cooldown_seconds (5s), TTS harus tetap terkirim (tidak tertahan 30s)
+    r3 = client.post('/api/v1/ingest', headers={'Authorization': f'Bearer {tok}'}, json={
+        'timestamp': ts, 'seq_number': 3, 'nonce': 'sync_n3', 'db': 75.0, 'peak': 90.0
+    })
+    assert r3.status_code == 201
+    assert 'tts_url' in r3.get_json()
+
+
+def test_tts_fallback_beep_endpoint_not_404(tmp_path):
+    from app.services.tts import _write_fallback_tone
+
+    app = create_app(TestTTSConfig)
+    app.instance_path = str(tmp_path)
+
+    with app.app_context():
+        db.create_all()
+        dev = Device(device_code='ESP32-FB-1', name='Node FB', speaker_enabled=True)
+        db.session.add(dev)
+        db.session.flush()
+        tok = dev.generate_token()
+        db.session.commit()
+
+    cache_dir = tmp_path / 'tts_cache'
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    _write_fallback_tone(str(cache_dir / '_fallback_beep.wav'))
+
+    client = app.test_client()
+    res = client.get('/api/v1/tts/0123456789abcdef_12345', headers={'Authorization': f'Bearer {tok}'})
+    assert res.status_code == 200
+    assert res.mimetype == 'audio/wav'
+
+
+

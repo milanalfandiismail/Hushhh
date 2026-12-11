@@ -173,12 +173,14 @@ def ingest(device):
                 tts_msg = DEFAULT_TTS_MESSAGES[eval_result['status']]
                 now_utc = datetime.now(timezone.utc)
                 cache_dir = os.path.join(current_app.instance_path, 'tts_cache')
+                is_escalation = bool(eval_result.get('escalated_to_ribut'))
+                room_cd_sec = max(0, int(getattr(room, 'cooldown_seconds', 30) or 0))
                 for rdev in room.devices:
-                    if getattr(rdev, 'speaker_enabled', True) and not rdev.pending_tts_id:
+                    if getattr(rdev, 'speaker_enabled', True) and (is_escalation or not rdev.pending_tts_id):
                         last_t = rdev.last_tts_at
                         if last_t and last_t.tzinfo is None:
                             last_t = last_t.replace(tzinfo=timezone.utc)
-                        if last_t is None or (now_utc - last_t) >= timedelta(seconds=30):
+                        if is_escalation or last_t is None or (now_utc - last_t) >= timedelta(seconds=room_cd_sec):
                             tid, _ = get_or_create_wav(tts_msg, cache_dir)
                             rdev.pending_tts_text = tts_msg
                             rdev.pending_tts_id = tid
@@ -254,7 +256,11 @@ def get_tts_audio(device, tts_id):
     key = extract_cache_key(tts_id)
     if not key:
         abort(404)
-    wav_path = os.path.join(current_app.instance_path, 'tts_cache', f"{key}.wav")
+    cache_dir = os.path.join(current_app.instance_path, 'tts_cache')
+    wav_path = os.path.join(cache_dir, f"{key}.wav")
     if not os.path.exists(wav_path):
+        fallback_path = os.path.join(cache_dir, '_fallback_beep.wav')
+        if os.path.exists(fallback_path):
+            return send_file(fallback_path, mimetype='audio/wav')
         abort(404)
     return send_file(wav_path, mimetype='audio/wav')
