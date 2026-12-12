@@ -1,4 +1,5 @@
-  #include <WiFi.h>
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <math.h>
@@ -56,7 +57,7 @@ float measureAmplitudePin(int pin) {
     if (raw < minRaw) minRaw = raw;
     if (raw > maxRaw) maxRaw = raw;
     // DIPERCEPAT: Dari 200 us menjadi 20 us agar pembacaan gelombang jauh lebih cepat & responsif
-    delayMicroseconds(20); 
+    delayMicroseconds(20);
   }
   int span = maxRaw - minRaw;
   return span < 1 ? 1.0f : (float)span;
@@ -85,7 +86,7 @@ bool syncServerTime() {
 
   configTime(0, 0, "pool.ntp.org", "time.nist.gov");
   Serial.print("[TIME] Menunggu sinkronisasi NTP");
-  
+
   struct tm timeinfo;
   int retry = 0;
   while (!getLocalTime(&timeinfo, 1000) && ++retry < 5) {
@@ -103,10 +104,13 @@ bool syncServerTime() {
   }
   Serial.println("\n[TIME] NTP gagal, mencoba fallback ke endpoint server...");
 
+  WiFiClientSecure secClient;
+  secClient.setInsecure();
+
   HTTPClient http;
   bool success = false;
 
-  if (http.begin(String(SERVER_URL) + "/api/v1/time")) {
+  if (http.begin(secClient, String(SERVER_URL) + "/api/v1/time")) {
     int code = http.GET();
     if (code == 200) {
       String body = http.getString();
@@ -342,9 +346,12 @@ bool downloadTtsToFile(const String& ttsPath, const String& localPath) {
   String fullUrl = String(SERVER_URL) + ttsPath;
   Serial.printf("[TTS] Mengunduh audio ke Flash (%s): %s\n", localPath.c_str(), fullUrl.c_str());
 
+  WiFiClientSecure secClient;
+  secClient.setInsecure();
+
   HTTPClient ttsHttp;
   ttsHttp.setTimeout(10000);
-  if (!ttsHttp.begin(fullUrl)) {
+  if (!ttsHttp.begin(secClient, fullUrl)) {
     Serial.println("[TTS] Gagal init HTTPClient");
     return false;
   }
@@ -477,8 +484,11 @@ void sendDbToServer(float dbRaw, float dbVal) {
   }
   Serial.println();
 
+  WiFiClientSecure secClient;
+  secClient.setInsecure();
+
   HTTPClient http;
-  if (http.begin(String(SERVER_URL) + "/api/v1/ingest")) {
+  if (http.begin(secClient, String(SERVER_URL) + "/api/v1/ingest")) {
     http.addHeader("Content-Type", "application/json");
     http.addHeader("Authorization", String("Bearer ") + DEVICE_TOKEN);
 
@@ -528,7 +538,7 @@ void sendDbToServer(float dbRaw, float dbVal) {
     } else {
       Serial.printf("[ERR %d] Gagal kirim ke server: %s\n", code, http.errorToString(code).c_str());
     }
-    http.end(); 
+    http.end();
   } else {
     Serial.println("[ERR] Gagal menginisialisasi HTTPClient begin()");
   }
