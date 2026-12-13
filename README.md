@@ -16,11 +16,11 @@ Sistem pemantauan kebisingan ruang perpustakaan berbasis **IoT (ESP32 + Sensor S
 
 Server men-generate audio WAV 16 kHz mono secara bertahap dengan urutan prioritas:
 1. **`gTTS` + `pydub` + `ffmpeg`** *(direkomendasikan — suara Bahasa Indonesia natural, butuh internet)*
-2. **`Windows SAPI`** *(otomatis di Windows jika `ffmpeg` belum ada)*
+2. **`Windows SAPI`** *(otomatis di Windows jika `gTTS`/`pydub`/`ffmpeg` belum tersedia)*
 3. **`espeak-ng` / `espeak`** *(fallback offline di Linux/Ubuntu)*
 4. **Beep fallback (`_fallback_beep.wav`)** *(jika semua engine di atas tidak tersedia)*
 
-Pasang dependensi sistem sesuai OS Anda:
+Pasang dependensi sistem sesuai OS Anda (paket Python `gTTS`, `pydub`, dan `audioop-lts` untuk Python 3.13+ sudah tercantum di `requirements.txt`):
 
 - **Windows (PowerShell):**
   ```powershell
@@ -34,7 +34,7 @@ Pasang dependensi sistem sesuai OS Anda:
   sudo apt install -y ffmpeg espeak-ng
   ```
 
-> **Catatan Cache TTS (`instance/tts_cache/`):** Folder dan file `.wav` dibuat otomatis oleh server saat pertama kali terjadi alert `WASPADA`/`RIBUT` atau saat mengirim TTS manual dari dashboard. Jika sebelumnya sudah ada file `.wav` lama (misal hasil Windows SAPI/espeak) dan Anda baru saja memasang `ffmpeg`, hapus file di `instance/tts_cache/*.wav` agar server men-generate ulang suara `gTTS`.
+> **Catatan Cache TTS (`instance/tts_cache/`):** Folder dan file `.wav` dibuat otomatis oleh server saat pertama kali terjadi alert `WASPADA`/`RIBUT` atau saat mengirim TTS manual dari dashboard. Jika sebelumnya sudah ada file `.wav` lama (misal hasil Windows SAPI/espeak) dan Anda baru saja memasang `ffmpeg` / paket `gTTS`, hapus file di `instance/tts_cache/*.wav` agar server men-generate ulang suara `gTTS`.
 
 ## Quickstart (Windows / PowerShell)
 
